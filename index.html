@@ -3,22 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Parrocchia Sacro Cuore · Roseto degli Abruzzi</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;800&display=swap">
+<title>Parrocchia Sacro Cuore Roseto</title>
+<meta name="description" content="Parrocchia Sacro Cuore di Roseto degli Abruzzi: iniziative e raccolte per la comunità.">
+<meta name="theme-color" content="#FFDC00">
+<link rel="icon" href="https://www.sacrocuoreroseto.it/wp-content/uploads/cropped-favicon-270x270.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Open+Sans:wght@400;600;700&display=swap">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Roboto,system-ui,sans-serif;background:linear-gradient(180deg,#CDE7F6,#F3F0E2);color:#202124;padding:24px;box-sizing:border-box}
-main{max-width:520px;text-align:center}
-h1{font-size:clamp(26px,6vw,38px);margin:0 0 6px;font-weight:800}
-p{color:#5F6368;margin:0 0 28px}
-a.card{display:block;background:#fff;border-radius:18px;padding:20px;text-decoration:none;color:inherit;box-shadow:0 6px 24px rgba(70,90,60,.12)}
-a.card b{display:block;font-size:22px;color:#1A73E8;margin-bottom:4px}
+/* Stile ripreso dal sito ufficiale sacrocuoreroseto.it: fascia gialla con logo, titoli Antonio, testo Open Sans, riquadri arancio arrotondati, piede scuro */
+:root{--giallo:#FFDC00;--arancio:#FFB700;--ink:#222222;--testo:#333333;--muted:#666666;--blu:#1A73E8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Open Sans",system-ui,sans-serif;font-size:16px;line-height:1.6;color:var(--testo);background:#FFFFFF;display:flex;flex-direction:column;min-height:100vh}
+.anteprima{background:#FCE8E6;color:#B3261E;text-align:center;font-size:13px;font-weight:600;padding:6px 12px}
+header{background:var(--giallo);display:flex;justify-content:center;padding:14px 16px}
+header img{height:92px;width:auto;display:block}
+main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:40px 20px 56px}
+h1,h2,h3{font-family:"Antonio","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink);line-height:1.1;margin:0}
+h1{font-size:clamp(34px,6vw,52px);text-align:center}
+.sub{text-align:center;color:var(--muted);margin:8px 0 40px}
+.grid{display:grid;grid-template-columns:1fr;gap:28px;align-items:stretch}
+@media (min-width:820px){.grid{grid-template-columns:1.25fr 1fr}}
+.card{border-radius:29px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.seul{background:var(--arancio)}
+.seul h2{font-size:clamp(34px,5vw,46px)}
+.seul .kicker{font-family:"Antonio",sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:15px;color:var(--ink)}
+.seul p{margin:0;color:var(--ink)}
+.cifre{display:flex;flex-wrap:wrap;gap:10px}
+.cifre span{background:rgba(255,255,255,.55);border-radius:12px;padding:8px 14px;font-weight:700;color:var(--ink)}
+.cifre b{font-family:"Antonio",sans-serif;font-size:22px;display:block;line-height:1}
+.btn{align-self:flex-start;background:var(--testo);color:#FFFFFF;text-decoration:none;font-family:"Antonio",sans-serif;font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;padding:12px 26px;border-radius:5px}
+.btn:hover{background:#000000}
+.btn:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
+.info{background:#F6F6F6}
+.info h3{font-size:28px}
+.info ol{margin:0;padding-left:20px}
+.info li{margin-bottom:8px}
+footer{background:var(--ink);color:#CCCCCC;text-align:center;font-size:14px;padding:26px 16px}
+footer a{color:#FFFFFF}
 </style>
 </head>
 <body>
+<div class="anteprima">Anteprima del progetto, in attesa di approvazione</div>
+<header>
+  <a href="./" aria-label="Parrocchia Sacro Cuore, Roseto degli Abruzzi"><img src="https://www.sacrocuoreroseto.it/wp-content/uploads/sacrocuoreroseto-logo.png" alt="Parrocchia Sacro Cuore, Roseto degli Abruzzi"></a>
+</header>
 <main>
-<h1>Parrocchia Sacro Cuore</h1>
-<p>Roseto degli Abruzzi</p>
-<a class="card" href="seul/"><b>Da Roseto a Seul</b>Verso la GMG di Seul 2027: adotta un tratto del cammino dei nostri giovani.</a>
+  <h1>Parrocchia Sacro Cuore</h1>
+  <p class="sub">Roseto degli Abruzzi</p>
+  <div class="grid">
+    <section class="card seul" aria-labelledby="seulTitle">
+      <div class="kicker">Verso la GMG di Seul 2027</div>
+      <h2 id="seulTitle">Da Roseto a Seul</h2>
+      <p>Ogni euro donato è un chilometro di cammino per i nostri giovani. Adotta un tratto e segui il viaggio sulla mappa, tappa dopo tappa lungo la Via della Seta.</p>
+      <div class="cifre">
+        <span><b>10.379</b>km da percorrere</span>
+        <span><b>1 € = 1 km</b>il tuo tratto sulla mappa</span>
+      </div>
+      <a class="btn" href="seul/">Adotta un tratto</a>
+    </section>
+    <section class="card info" aria-labelledby="comeTitle">
+      <h3 id="comeTitle">Come funziona</h3>
+      <ol>
+        <li>Scegli quanto donare con PayPal o Satispay.</li>
+        <li>Il tuo tratto compare sulla mappa, col tuo nome o come anonimo.</li>
+        <li>Tutto il ricavato alleggerisce la quota del pellegrinaggio per ogni ragazzo.</li>
+      </ol>
+    </section>
+  </div>
 </main>
+<footer>
+  Parrocchia Sacro Cuore · Roseto degli Abruzzi (TE) · <a href="https://www.sacrocuoreroseto.it/">sacrocuoreroseto.it</a>
+</footer>
 </body>
 </html>
