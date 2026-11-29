@@ -137,9 +137,19 @@ h2{font-family:var(--font-display);font-weight:700;font-size:20px;margin:0 0 12p
 .how li::before{content:counter(s);font:800 15px var(--font-display);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#E8F0FE;color:var(--route);flex:none}
 footer{font-size:12px;color:var(--muted);text-align:center;padding-top:6px}
 @media (prefers-reduced-motion: reduce){.trip .bar i{transition:none}.pulse{display:none}}
+
+.sc-top{background:#FFDC00;display:flex;align-items:center;justify-content:center;position:relative;padding:10px 16px}
+.sc-top img{height:70px;width:auto;display:block}
+.sc-top .home{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);font:700 14px "Open Sans",system-ui,sans-serif;color:#222;text-decoration:none;background:rgba(255,255,255,.6);padding:6px 12px;border-radius:5px}
+.sc-top .home:focus-visible{outline:3px solid #1A73E8;outline-offset:2px}
+@media (max-width:520px){.sc-top{justify-content:flex-end}.sc-top img{height:56px}}
 </style>
 </head>
 <body>
+<header class="sc-top">
+  <a class="home" href="../">&larr; Home</a>
+  <a href="../" aria-label="Parrocchia Sacro Cuore, Roseto degli Abruzzi"><img src="https://www.sacrocuoreroseto.it/wp-content/uploads/sacrocuoreroseto-logo.png" alt="Parrocchia Sacro Cuore, Roseto degli Abruzzi"></a>
+</header>
 <div class="wrap">
 
   <div class="preview-bar" role="note">
