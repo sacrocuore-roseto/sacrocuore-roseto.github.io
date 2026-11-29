@@ -23,10 +23,8 @@ h1,h2,h3{font-family:"Antonio","Arial Narrow",sans-serif;text-transform:uppercas
 h1{font-size:clamp(34px,6vw,52px);text-align:center}
 .sub{text-align:center;color:var(--muted);margin:8px 0 40px}
 .grid{display:grid;grid-template-columns:1fr;gap:28px;align-items:stretch}
-@media (min-width:820px){.grid{grid-template-columns:1.25fr 1fr}}
 .card{border-radius:29px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .seul{background:var(--arancio)}
-.seul h2{font-size:clamp(34px,5vw,46px)}
 .seul .kicker{font-family:"Antonio",sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:15px;color:var(--ink)}
 .seul p{margin:0;color:var(--ink)}
 .cifre{display:flex;flex-wrap:wrap;gap:10px}
@@ -35,12 +33,18 @@ h1{font-size:clamp(34px,6vw,52px);text-align:center}
 .btn{align-self:flex-start;background:var(--testo);color:#FFFFFF;text-decoration:none;font-family:"Antonio",sans-serif;font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;padding:12px 26px;border-radius:5px}
 .btn:hover{background:#000000}
 .btn:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
-.info{background:#F6F6F6}
-.info h3{font-size:28px}
-.info ol{margin:0;padding-left:20px}
-.info li{margin-bottom:8px}
+.sez{font-size:28px;margin:0 0 18px}
+.santi{background:#F6F6F6}
+.santi img{width:100%;max-height:300px;object-fit:cover;object-position:top;border-radius:18px;display:block}
+.card h3{font-size:clamp(32px,5vw,42px)}
+.santi .kicker{font-family:"Antonio",sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:15px;color:var(--ink)}
+.santi p{margin:0}
+@media (min-width:820px){.grid{grid-template-columns:1fr 1fr}}
 footer{background:var(--ink);color:#CCCCCC;text-align:center;font-size:14px;padding:26px 16px}
-footer a{color:#FFFFFF}
+.social{display:flex;justify-content:center;gap:12px;margin-bottom:14px}
+.social a{color:#222222;background:var(--giallo);text-decoration:none;font-family:"Antonio",sans-serif;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:8px 20px;border-radius:5px}
+.social a:hover{background:var(--arancio)}
+.social a:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -51,10 +55,11 @@ footer a{color:#FFFFFF}
 <main>
   <h1>Parrocchia Sacro Cuore</h1>
   <p class="sub">Roseto degli Abruzzi</p>
+  <h2 class="sez">I nostri progetti</h2>
   <div class="grid">
     <section class="card seul" aria-labelledby="seulTitle">
       <div class="kicker">Verso la GMG di Seul 2027</div>
-      <h2 id="seulTitle">Da Roseto a Seul</h2>
+      <h3 id="seulTitle">Da Roseto a Seul</h3>
       <p>Ogni euro donato è un chilometro di cammino per i nostri giovani. Adotta un tratto e segui il viaggio sulla mappa, tappa dopo tappa lungo la Via della Seta.</p>
       <div class="cifre">
         <span><b>10.379</b>km da percorrere</span>
@@ -62,18 +67,21 @@ footer a{color:#FFFFFF}
       </div>
       <a class="btn" href="seul/">Adotta un tratto</a>
     </section>
-    <section class="card info" aria-labelledby="comeTitle">
-      <h3 id="comeTitle">Come funziona</h3>
-      <ol>
-        <li>Scegli quanto donare con PayPal o Satispay.</li>
-        <li>Il tuo tratto compare sulla mappa, col tuo nome o come anonimo.</li>
-        <li>Tutto il ricavato alleggerisce la quota del pellegrinaggio per ogni ragazzo.</li>
-      </ol>
+    <section class="card santi" aria-labelledby="santiTitle">
+      <img src="https://www.sacrocuoreroseto.it/wp-content/uploads/Festa-dei-Santi-locandina-2026.png" alt="Locandina della Festa dei Santi 2026" loading="lazy">
+      <div class="kicker">Sabato 31 ottobre 2026 · 3ª edizione</div>
+      <h3 id="santiTitle">Festa dei Santi</h3>
+      <p>Per i bambini dalla 1ª elementare alla 2ª media: un pomeriggio in oratorio per stare insieme, divertirsi e sfidarsi in giochi di abilità.</p>
+      <a class="btn" href="https://www.sacrocuoreroseto.it/festa-dei-santi-2026/">Vai alla pagina</a>
     </section>
   </div>
 </main>
 <footer>
-  Parrocchia Sacro Cuore · Roseto degli Abruzzi (TE) · <a href="https://www.sacrocuoreroseto.it/">sacrocuoreroseto.it</a>
+  <div class="social">
+    <a href="https://www.facebook.com/sacrocuoreroseto" rel="noopener">Facebook</a>
+    <a href="https://www.instagram.com/sacrocuoreroseto/" rel="noopener">Instagram</a>
+  </div>
+  Parrocchia Sacro Cuore · Roseto degli Abruzzi (TE)
 </footer>
 </body>
 </html>
