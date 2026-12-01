@@ -10,7 +10,7 @@
 <meta property="og:title" content="Da Roseto a Seul">
 <meta property="og:description" content="Verso la GMG di Seul 2027: ogni euro donato è un chilometro di cammino per i giovani della Parrocchia Sacro Cuore. Adotta un tratto!">
 <meta property="og:url" content="https://sacrocuore-roseto.github.io/seul/">
-<meta property="og:image" content="https://sacrocuore-roseto.github.io/seul/anteprima-link-v2.jpg">
+<meta property="og:image" content="https://sacrocuore-roseto.github.io/seul/anteprima-link-v3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="it_IT">
@@ -113,6 +113,8 @@ h2{font-family:var(--font-display);font-weight:700;font-size:20px;margin:0 0 12p
 .feed.all{max-height:460px;overflow-y:auto;padding-right:6px}
 .notice{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--pin-soft);font-size:13px}
 .iban{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mail-btn{text-decoration:none;display:inline-block}
+.iban-hint{flex-basis:100%;font-size:12px}
 .iban code{font-size:13px;color:var(--ink);user-select:all;word-break:break-all}
 .link-btn{font:600 13px var(--font-body);background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer}
 
@@ -165,7 +167,7 @@ footer{font-size:12px;color:#3C4043;text-align:center;padding-top:6px}
     <span>Nomi e cifre di esempio.</span>
     <label for="sim">Simula la raccolta
       <input id="sim" type="range" min="0" max="10379" step="10" value="3640">
-      <output id="simOut" for="sim">3.640 €</output>
+      <output id="simOut" for="sim">€ 3.640</output>
     </label>
   </div>
 
@@ -191,11 +193,11 @@ footer{font-size:12px;color:#3C4043;text-align:center;padding-top:6px}
     <span><i></i>Cammino fatto</span>
     <span><i class="d"></i>Da percorrere</span>
     <span><i class="p"></i>Siamo qui</span>
-    <span>1 € = 1 km · 10.379 km in tutto</span>
+    <span>€ 1 = 1 km · 10.379 km in tutto</span>
   </div>
 
   <dl class="stats">
-    <div class="stat t-leaf"><dt>Raccolti</dt><dd id="eur">3.640 €</dd></div>
+    <div class="stat t-leaf"><dt>Raccolti</dt><dd id="eur">€ 3.640</dd></div>
     <div class="stat t-sky"><dt>Donazioni</dt><dd id="count">98</dd></div>
     <div class="stat t-sand"><dt>Mancano</dt><dd id="left">6.739 km</dd></div>
   </dl>
@@ -205,10 +207,10 @@ footer{font-size:12px;color:#3C4043;text-align:center;padding-top:6px}
       <h2 id="donaTitle">Adotta un tratto</h2>
       <form id="donaForm" novalidate>
         <div class="chips" role="group" aria-label="Importo">
-          <button type="button" class="chip" data-v="10" aria-pressed="false">10 €<small>10 km</small></button>
-          <button type="button" class="chip" data-v="25" aria-pressed="true">25 €<small>25 km</small></button>
-          <button type="button" class="chip" data-v="50" aria-pressed="false">50 €<small>50 km</small></button>
-          <button type="button" class="chip" data-v="100" aria-pressed="false">100 €<small>100 km</small></button>
+          <button type="button" class="chip" data-v="10" aria-pressed="false">€ 10<small>10 km</small></button>
+          <button type="button" class="chip" data-v="25" aria-pressed="true">€ 25<small>25 km</small></button>
+          <button type="button" class="chip" data-v="50" aria-pressed="false">€ 50<small>50 km</small></button>
+          <button type="button" class="chip" data-v="100" aria-pressed="false">€ 100<small>100 km</small></button>
         </div>
         <div class="field">
           <label for="importo">Oppure un importo libero</label>
@@ -224,8 +226,7 @@ footer{font-size:12px;color:#3C4043;text-align:center;padding-top:6px}
           <textarea id="dedica" maxlength="120" placeholder="es. Per i ragazzi del venerdì"></textarea>
         </div>
         <div class="pay">
-          <button class="btn" id="donaBtn" type="submit" value="PayPal">Dona 25 € con PayPal</button>
-          <button class="btn sp" id="donaSp" type="submit" value="Satispay">Dona 25 € con Satispay</button>
+          <button class="btn" id="donaBtn" type="submit" value="PayPal">Dona € 25 con PayPal</button>
         </div>
         <div class="notice" id="donaNotice" hidden></div>
       </form>
@@ -233,6 +234,8 @@ footer{font-size:12px;color:#3C4043;text-align:center;padding-top:6px}
         <span>Preferisci il bonifico?</span>
         <code id="ibanTxt">IT00 X000 0000 0000 0000 0000 000</code>
         <button class="link-btn" type="button" id="copyIban">Copia IBAN</button>
+        <a class="link-btn mail-btn" id="mailBtn" href="#">Invia la contabile</a>
+        <span class="iban-hint">Dopo il bonifico, invia la contabile in PDF: il pulsante apre la mail già pronta, tu allega solo il file.</span>
       </div>
     </section>
 
@@ -251,7 +254,7 @@ footer{font-size:12px;color:#3C4043;text-align:center;padding-top:6px}
     <section class="panel t-sand" aria-labelledby="howTitle">
       <h2 id="howTitle">Come funziona</h2>
       <ol class="how">
-        <li>Doni con PayPal o Satispay l'importo che vuoi. I soldi arrivano direttamente alla parrocchia.</li>
+        <li>Doni con PayPal o con bonifico l'importo che vuoi. I soldi arrivano direttamente alla parrocchia.</li>
         <li>Entro qualche ora il tuo tratto compare sulla mappa, col tuo nome o come anonimo.</li>
         <li>Tutto il ricavato alleggerisce la quota del pellegrinaggio per ogni ragazzo.</li>
       </ol>
@@ -353,11 +356,11 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     lastX = cx;
 
     document.getElementById("kmNow").textContent = fmt(km);
-    document.getElementById("eur").textContent = fmt(raised) + " €";
+    document.getElementById("eur").textContent = "€ " + fmt(raised);
     document.getElementById("count").textContent = fmt(Math.round(raised/37));
     document.getElementById("left").textContent = fmt(GOAL-km) + " km";
     document.getElementById("barFill").style.width = (km/GOAL*100).toFixed(1) + "%";
-    document.getElementById("simOut").textContent = fmt(raised) + " €";
+    document.getElementById("simOut").textContent = "€ " + fmt(raised);
     var nt = document.getElementById("nextText");
     if (km >= GOAL) nt.innerHTML = "<b>Siamo arrivati a Seul!</b> Grazie a tutti.";
     else { var ni = 0; while (cum[ni] <= km) ni++; nt.innerHTML = "Prossima tappa: <b>" + STOPS[ni][0] + "</b> · mancano " + fmt(cum[ni]-km) + " km"; }
@@ -421,8 +424,7 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
 
   var amount = 25, chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
   var btn = document.getElementById("donaBtn"), imp = document.getElementById("importo");
-  var btnSp = document.getElementById("donaSp");
-  function setBtn(){ btn.textContent = "Dona " + fmt(amount) + " € con PayPal"; btnSp.textContent = "Dona " + fmt(amount) + " € con Satispay"; }
+  function setBtn(){ btn.textContent = "Dona € " + fmt(amount) + " con PayPal"; }
   chips.forEach(function(c){
     c.addEventListener("click", function(){
       chips.forEach(function(o){ o.setAttribute("aria-pressed","false"); });
@@ -439,8 +441,15 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     var n = document.getElementById("nome").value.trim(), parts = n.split(/\s+/);
     var shown = n ? (parts.length > 1 ? parts[0] + " " + parts[parts.length-1].charAt(0).toUpperCase() + "." : parts[0]) : "Anonimo";
     var box = document.getElementById("donaNotice");
-    box.textContent = "Anteprima: qui si aprirebbe " + via + " per " + fmt(amount) + " €. Sulla mappa comparirebbe “" + shown + "” con +" + fmt(amount) + " km.";
+    box.textContent = "Anteprima: qui si aprirebbe " + via + " per € " + fmt(amount) + ". Sulla mappa comparirebbe “" + shown + "” con +" + fmt(amount) + " km.";
     box.hidden = false;
+  });
+  var MAIL_TO = "indirizzo-del-progetto@gmail.com"; // da sostituire con il Gmail del progetto
+  document.getElementById("mailBtn").addEventListener("click", function(e){
+    e.preventDefault();
+    var n = document.getElementById("nome").value.trim(), d = document.getElementById("dedica").value.trim();
+    var body = "Ciao, ho fatto un bonifico per \"Da Roseto a Seul\". Allego la contabile.\n\nImporto: € \nNome sulla mappa (facoltativo): " + n + "\nDedica (facoltativa): " + d + "\n\nGrazie!";
+    window.location.href = "mailto:" + MAIL_TO + "?subject=" + encodeURIComponent("Contabile bonifico Da Roseto a Seul") + "&body=" + encodeURIComponent(body);
   });
   document.getElementById("copyIban").addEventListener("click", function(){
     var txt = document.getElementById("ibanTxt"), b = this;
