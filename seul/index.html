@@ -63,6 +63,10 @@ body{background-color:var(--bg);background-image:linear-gradient(180deg,#86C3EA 
 h1{font-family:var(--font-display);font-weight:800;font-size:clamp(30px,6vw,48px);line-height:1.02;margin:4px 0 0;letter-spacing:-.02em;text-wrap:balance}
 h2{font-family:var(--font-display);font-weight:700;font-size:20px;margin:0 0 12px;text-wrap:balance}
 .lead{color:var(--muted);max-width:62ch;margin:0}
+.intro{background:rgba(255,255,255,.72);border:1px solid rgba(90,80,50,.12);border-radius:16px;padding:16px 20px;font-size:15.5px;line-height:1.6;color:var(--ink)}
+.intro p{margin:0 0 10px;max-width:80ch}
+.intro p:last-child{margin-bottom:0}
+.intro .grazie{font-style:italic;color:#3C4043}
 
 /* mappa */
 .mapcard{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#B5DCF1,var(--ocean));border:1px solid rgba(60,90,60,.18);box-shadow:0 6px 24px rgba(70,90,60,.12)}
@@ -179,8 +183,13 @@ footer{font-size:12px;color:#3C4043;text-align:center;padding-top:6px}
       <div class="eyebrow">Parrocchia Sacro Cuore · Roseto degli Abruzzi</div>
       <h1>Da Roseto a Seul</h1>
     </div>
-    <p class="lead">Verso la GMG di Seul 2027. Ogni euro donato è un chilometro di cammino per i nostri giovani.</p>
   </div>
+
+  <section class="intro" aria-label="Chi siamo">
+    <p>Noi giovani della parrocchia Sacro Cuore ci stiamo preparando per il pellegrinaggio alla <b>GMG di Seul 2027</b>. Per alleggerire il peso del viaggio, per noi e per le nostre famiglie, abbiamo pensato a tante iniziative, perché nessun ragazzo resti a casa e tutti possano vivere questo incontro.</p>
+    <p>Questa raccolta fondi è una di queste: un aiuto concreto dalle persone a noi care e da chiunque voglia contribuire, anche in forma anonima, a questa nostra avventura. <b>Ogni euro donato è un chilometro del nostro cammino.</b></p>
+    <p class="grazie">Vi ringraziamo di vero cuore. Che il Signore vi doni il centuplo!</p>
+  </section>
 
   <section class="mapcard" aria-label="Mappa del cammino">
     <div class="map-scroll" id="mapScroll">
