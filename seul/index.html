@@ -122,6 +122,11 @@ h2{font-family:var(--font-display);font-weight:700;font-size:20px;margin:0 0 12p
 .iban{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .mail-btn{text-decoration:none;display:inline-block}
 .iban-hint{flex-basis:100%;font-size:12px}
+.mail-box{flex-basis:100%;background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink)}
+.mail-box p{margin:0 0 8px;font-size:13px}
+.mail-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.mail-row a.link-btn{text-decoration:none}
+.mail-box .mail-note{margin:0;color:var(--muted);font-size:12px}
 .iban code{font-size:13px;color:var(--ink);user-select:all;word-break:break-all}
 .link-btn{font:600 13px var(--font-body);background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer}
 
@@ -249,6 +254,15 @@ footer{font-size:12px;color:#3C4043;text-align:center;padding-top:6px}
         <button class="link-btn" type="button" id="copyIban">Copia IBAN</button>
         <a class="link-btn mail-btn" id="mailBtn" href="#">Invia la contabile</a>
         <span class="iban-hint">Dopo il bonifico, invia la contabile in PDF a darosetoaseul@gmail.com: il pulsante apre la mail già pronta, tu allega solo il file.</span>
+        <div class="mail-box" id="mailBox" hidden>
+          <p>Se non si è aperto il programma di posta, scegli tu come inviarla:</p>
+          <div class="mail-row">
+            <code id="mailAddr">darosetoaseul@gmail.com</code>
+            <button class="link-btn" type="button" id="copyMail">Copia indirizzo</button>
+            <a class="link-btn" id="gmailBtn" href="#" target="_blank" rel="noopener">Apri in Gmail</a>
+          </div>
+          <p class="mail-note">Ricordati di allegare la contabile in PDF.</p>
+        </div>
       </div>
     </section>
 
@@ -498,7 +512,14 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     e.preventDefault();
     var n = document.getElementById("nome").value.trim(), d = document.getElementById("dedica").value.trim();
     var body = "Ciao, ho fatto un bonifico per \"Da Roseto a Seul\". Allego la contabile.\n\nImporto: € \nNome sulla mappa (facoltativo): " + n + "\nDedica (facoltativa): " + d + "\n\nGrazie!";
-    window.location.href = "mailto:" + MAIL_TO + "?subject=" + encodeURIComponent("Contabile bonifico Da Roseto a Seul") + "&body=" + encodeURIComponent(body);
+    var subj = "Contabile bonifico Da Roseto a Seul";
+    document.getElementById("gmailBtn").href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(MAIL_TO) + "&su=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+    document.getElementById("mailBox").hidden = false;
+    window.location.href = "mailto:" + MAIL_TO + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+  });
+  document.getElementById("copyMail").addEventListener("click", function(){
+    var b = this, t = MAIL_TO;
+    try { navigator.clipboard.writeText(t).then(function(){ b.textContent = "Copiato"; }); } catch(err){}
   });
   document.getElementById("copyIban").addEventListener("click", function(){
     var txt = document.getElementById("ibanTxt"), b = this;
