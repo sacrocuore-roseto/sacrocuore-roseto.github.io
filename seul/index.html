@@ -223,7 +223,7 @@ footer{font-size:12px;color:#3C4043;text-align:center;padding-top:6px}
         <div class="field">
           <label for="nome">Nome sulla mappa <span class="hint">(facoltativo)</span></label>
           <input id="nome" type="text" maxlength="40" placeholder="es. Famiglia Rossi">
-          <span class="hint">Si vede solo nome e iniziale del cognome. Vuoto: "Anonimo".</span>
+          <span class="hint">Compare sulla mappa esattamente come lo scrivi. Vuoto: "Anonimo".</span>
         </div>
         <div class="field">
           <label for="dedica">Una dedica <span class="hint">(facoltativa)</span></label>
@@ -478,8 +478,8 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
   document.getElementById("donaForm").addEventListener("submit", function(e){
     e.preventDefault();
     var via = (e.submitter && e.submitter.value) || "PayPal";
-    var n = document.getElementById("nome").value.trim(), parts = n.split(/\s+/);
-    var shown = n ? (parts.length > 1 ? parts[0] + " " + parts[parts.length-1].charAt(0).toUpperCase() + "." : parts[0]) : "Anonimo";
+    var n = document.getElementById("nome").value.replace(/\s+/g, " ").trim().slice(0, 40);
+    var shown = n || "Anonimo";
     var box = document.getElementById("donaNotice");
     box.textContent = "Anteprima: qui si aprirebbe " + via + " per € " + fmt(amount) + ". Sulla mappa comparirebbe “" + shown + "” con +" + fmt(amount) + " km.";
     box.hidden = false;
