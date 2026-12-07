@@ -628,6 +628,6 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
   window.addEventListener("resize", centerMap);
 })();
 </script>
-<script>(function(){var c=document.getElementById("cta"),f=document.getElementById("donaForm");if(!c||!f)return;c.classList.add("off");var t=0;function chk(){t=0;c.classList.toggle("off",f.getBoundingClientRect().bottom>0);}addEventListener("scroll",function(){if(!t)t=requestAnimationFrame(chk);},{passive:true});addEventListener("resize",chk);chk();})();</script>
+<script>(function(){var c=document.getElementById("cta"),f=document.getElementById("donaForm");if(!c||!f)return;c.classList.add("off");var t=0;function chk(){t=0;c.classList.toggle("off",f.getBoundingClientRect().bottom>0);}addEventListener("scroll",function(){if(!t)t=requestAnimationFrame(chk);},{passive:true});addEventListener("resize",chk);chk();c.addEventListener("click",function(e){var h=document.getElementById("donaTitle");if(!h)return;e.preventDefault();var rid=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:h.getBoundingClientRect().top+scrollY-16,behavior:rid?"auto":"smooth"});});})();</script>
 </body>
 </html>
