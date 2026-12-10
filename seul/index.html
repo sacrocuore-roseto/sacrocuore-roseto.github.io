@@ -651,7 +651,7 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     m.querySelector(".ask-no").onclick = function(){
       chiudi();
       box.className = "notice go"; box.hidden = false;
-      box.textContent = "👍 Ok! Ora premi di nuovo il pulsante per confermare la donazione.";
+      box.textContent = "👍 Ok, continuiamo senza dedica! Clicca di nuovo per donare.";
       var pp = document.getElementById("ppButtons"); (pp.hidden ? btn : pp).scrollIntoView({ block: "center", behavior: "smooth" });
       pp.classList.add("pulse"); setTimeout(function(){ pp.classList.remove("pulse"); }, 2400);
     };
