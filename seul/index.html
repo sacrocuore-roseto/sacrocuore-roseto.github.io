@@ -236,6 +236,7 @@ footer{color:#6B6F76!important;padding-bottom:70px}
 .yt .play{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:#FFFFFF;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 .yt .play::after{content:"";position:absolute;left:29px;top:22px;border-left:20px solid var(--notte);border-top:14px solid transparent;border-bottom:14px solid transparent}
 .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pp-sum{margin:4px 0 10px;text-align:center;font-size:15px;color:var(--notte)}#ppButtons{max-width:420px;margin:0 auto}.notice.ok{background:#E6F4EA;border-color:#B7DFC2;color:#14532D}
 </style>
 </head>
 <body>
@@ -324,6 +325,8 @@ footer{color:#6B6F76!important;padding-bottom:70px}
         </div>
         <div class="pay">
           <button class="btn" id="donaBtn" type="submit" value="PayPal">Dona € 25 con PayPal</button>
+          <p class="pp-sum" id="ppSum" hidden>Stai donando <b>€ 25</b> · 25 km</p>
+          <div id="ppButtons" hidden></div>
         </div>
         <div class="notice" id="donaNotice" hidden></div>
       </form>
@@ -597,6 +600,46 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     box.textContent = "Anteprima: qui si aprirebbe " + via + " per € " + fmt(amount) + ". Sulla mappa comparirebbe “" + shown + "” con +" + fmt(amount) + " km.";
     box.hidden = false;
   });
+  var PP_CLIENT = "BAARorunpPO0kfGhsDF0_4zeKP3uG0owqLP6XrlI7U9vwP4sjj4nRHrOu2rjwx2hNhpeYUXmPo1EZI0PFo";
+  function ppSum(){ var el = document.getElementById("ppSum"); el.innerHTML = "Stai donando <b>€ " + fmt(amount) + "</b> · " + fmt(amount) + " km"; }
+  function startPayPal(){
+    var box = document.getElementById("donaNotice");
+    btn.hidden = true; document.getElementById("ppSum").hidden = false; ppSum();
+    chips.forEach(function(c){ c.addEventListener("click", ppSum); }); imp.addEventListener("input", ppSum);
+    var sc = document.createElement("script");
+    sc.src = "https://www.paypal.com/sdk/js?client-id=" + PP_CLIENT + "&currency=EUR&locale=it_IT&intent=capture&components=buttons&disable-funding=paylater";
+    sc.onload = function(){
+      var holder = document.getElementById("ppButtons"); holder.hidden = false;
+      paypal.Buttons({
+        style: { layout: "vertical", shape: "pill", color: "gold", label: "pay", height: 48 },
+        onClick: function(data, actions){
+          if (!(amount >= 1)){ box.className = "notice"; box.textContent = "Scegli un importo di almeno € 1."; box.hidden = false; return actions.reject(); }
+          box.hidden = true; return actions.resolve();
+        },
+        createOrder: function(data, actions){
+          var n = document.getElementById("nome").value.replace(/\s+/g, " ").trim().slice(0, 40);
+          return actions.order.create({
+            purchase_units: [{ amount: { currency_code: "EUR", value: amount.toFixed(2) }, description: "Da Roseto a Seul: donazione GMG Seul 2027", custom_id: n }],
+            application_context: { shipping_preference: "NO_SHIPPING", brand_name: "Parrocchia Sacro Cuore Roseto" }
+          });
+        },
+        onApprove: function(data, actions){
+          return actions.order.capture().then(function(o){
+            var cap = o.purchase_units[0].payments.captures[0];
+            var n = document.getElementById("nome").value.trim(), d = document.getElementById("dedica").value.trim();
+            box.className = "notice ok"; box.hidden = false;
+            box.textContent = "Grazie di cuore! La tua donazione di € " + fmt(Math.round(+cap.amount.value)) + " è arrivata: tra pochi secondi la vedi sulla mappa. 🙏";
+            return fetch(DATA_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ captureId: cap.id, nome: n, dedica: d }) })
+              .catch(function(){}).then(function(){ setTimeout(startLive, 800); document.getElementById("nome").value = ""; document.getElementById("dedica").value = ""; });
+          });
+        },
+        onError: function(){ box.className = "notice"; box.hidden = false; box.textContent = "Il pagamento non è andato a buon fine. Nessun addebito: puoi riprovare."; }
+      }).render("#ppButtons");
+    };
+    sc.onerror = function(){ btn.hidden = false; document.getElementById("ppSum").hidden = true; };
+    document.head.appendChild(sc);
+  }
+  if (LIVE) startPayPal();
   var MAIL_TO = "darosetoaseul@gmail.com";
   document.getElementById("mailBtn").addEventListener("click", function(e){
     e.preventDefault();
