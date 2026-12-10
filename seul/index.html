@@ -251,6 +251,7 @@ footer{color:#6B6F76!important;padding-bottom:70px}
 .iban-dl code{font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--notte);word-break:break-word}
 .iban-act{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.iban-act .link-btn{flex:1;text-align:center;padding:10px 12px;font-size:14px;background:#FFFFFF;border-radius:10px;text-decoration:none}
 .iban .iban-hint{display:block;font-size:12px;color:#6B6F76}.iban .mail-box{margin-top:12px}
+.notice.ask{background:#FFFDF6;border:1px solid #EADFC3;text-align:center}.notice.ask p{margin:0 0 10px;font-size:14px;color:var(--ink)}.ask-row{display:flex;gap:10px}.ask-row .link-btn{flex:1;padding:10px;font-size:14px;border-radius:10px;background:#FFFFFF}#askSi{background:var(--notte);color:#FFFFFF;border-color:var(--notte)}
 </style>
 </head>
 <body>
@@ -334,8 +335,8 @@ footer{color:#6B6F76!important;padding-bottom:70px}
           <span class="hint">Quello che scrivi qui comparirà sulla mappa. Se lo lasci vuoto, la donazione resterà anonima.</span>
         </div>
         <div class="field">
-          <label for="dedica">Una dedica <span class="hint">(facoltativa)</span></label>
-          <textarea id="dedica" maxlength="120" placeholder="es. Buon cammino, ragazzi!"></textarea>
+          <label for="dedica">Lascia un messaggio ai ragazzi <span class="hint">(facoltativo)</span></label>
+          <textarea id="dedica" maxlength="120" placeholder="I ragazzi leggeranno ogni dedica prima di partire 💛"></textarea>
         </div>
         <div class="pay">
           <button class="btn" id="donaBtn" type="submit" value="PayPal">Dona € 25 con PayPal</button>
@@ -619,6 +620,7 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
   });
   document.getElementById("donaForm").addEventListener("submit", function(e){
     e.preventDefault();
+    if (chiediDedica()) return;
     var via = (e.submitter && e.submitter.value) || "PayPal";
     var n = document.getElementById("nome").value.replace(/\s+/g, " ").trim().slice(0, 40);
     var shown = n || "Anonimo";
@@ -626,6 +628,17 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     box.textContent = "Anteprima: qui si aprirebbe " + via + " per € " + fmt(amount) + ". Sulla mappa comparirebbe “" + shown + "” con +" + fmt(amount) + " km.";
     box.hidden = false;
   });
+  var dedicaChiesta = false;
+  function chiediDedica(){
+    var t = document.getElementById("dedica"), box = document.getElementById("donaNotice");
+    if (dedicaChiesta || t.value.trim()) return false;
+    dedicaChiesta = true;
+    box.className = "notice ask"; box.hidden = false;
+    box.innerHTML = '<p>Vuoi lasciare due parole ai ragazzi? 💛 Puoi anche saltare.</p><div class="ask-row"><button type="button" class="link-btn" id="askSi">Scrivo una dedica</button><button type="button" class="link-btn" id="askNo">Dono senza</button></div>';
+    document.getElementById("askSi").onclick = function(){ box.hidden = true; t.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(function(){ t.focus(); }, 350); };
+    document.getElementById("askNo").onclick = function(){ box.className = "notice"; box.textContent = "Va bene! Ora premi di nuovo il pulsante per donare."; };
+    return true;
+  }
   var PP_CLIENT = "BAARorunpPO0kfGhsDF0_4zeKP3uG0owqLP6XrlI7U9vwP4sjj4nRHrOu2rjwx2hNhpeYUXmPo1EZI0PFo";
   function ppSum(){ var el = document.getElementById("ppSum"); el.innerHTML = "<span class=\"l\">Stai donando</span><span class=\"v\">€ " + fmt(amount) + "</span><span class=\"k\">= " + fmt(amount) + " km del cammino verso Seul</span>"; }
   function startPayPal(){
@@ -639,6 +652,7 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
       var cfg = {
         onClick: function(data, actions){
           if (!(amount >= 1)){ box.className = "notice"; box.textContent = "Scegli un importo di almeno € 1."; box.hidden = false; return actions.reject(); }
+          if (chiediDedica()) return actions.reject();
           box.hidden = true; return actions.resolve();
         },
         createOrder: function(data, actions){
