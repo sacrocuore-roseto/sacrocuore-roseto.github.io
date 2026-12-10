@@ -253,6 +253,15 @@ footer{color:#6B6F76!important;padding-bottom:70px}
 .iban .iban-hint{display:block;font-size:12px;color:#6B6F76}.iban .mail-box{margin-top:12px}
 .notice.ask{background:#FFFDF6;border:1px solid #EADFC3;text-align:center}.notice.ask p{margin:0 0 10px;font-size:14px;color:var(--ink)}.ask-row{display:flex;gap:10px}.ask-row .link-btn{flex:1;padding:10px;font-size:14px;border-radius:10px;background:#FFFFFF}#askSi{background:var(--notte);color:#FFFFFF;border-color:var(--notte)}
 .pp-fake{width:100%;height:48px;border:0;border-radius:24px;cursor:pointer;font:600 15px Arial,sans-serif;display:flex;align-items:center;justify-content:center}.pp-fake-y{background:#FFC439;color:#003087}.pp-fake-y i{font:italic 800 20px Arial,sans-serif}.pp-fake-b{background:#2C2E2F;color:#FFFFFF}
+.ask-bg{position:fixed;inset:0;z-index:50;background:rgba(14,33,71,.55);display:flex;align-items:center;justify-content:center;padding:20px;animation:askIn .2s ease}
+.ask-card{background:#FFFDF6;border:3px solid var(--oro);border-radius:20px;max-width:380px;width:100%;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.ask-ic{font-size:34px;line-height:1}.ask-card h3{margin:8px 0 6px;font:800 22px/1.2 "Fraunces",Georgia,serif;color:var(--notte)}
+.ask-card p{margin:0 0 16px;font-size:14px;color:#4A4E55}
+.ask-card button{display:block;width:100%;border-radius:12px;padding:13px;font:700 16px var(--font-body);cursor:pointer;margin-top:10px}
+.ask-si{background:var(--notte);color:#FFFFFF;border:0}.ask-no{background:#FFFFFF;color:var(--notte);border:1.5px solid #D8CFB8}
+@keyframes askIn{from{opacity:0}to{opacity:1}}
+.notice.go{background:#FFF6D1;border:2px solid var(--oro);color:var(--notte);font-weight:600;text-align:center;font-size:14px;margin:0 0 12px}
+#ppButtons.pulse{animation:pp 1.2s ease 2}@keyframes pp{50%{transform:scale(1.02);filter:drop-shadow(0 0 10px rgba(232,184,0,.7))}}
 </style>
 </head>
 <body>
@@ -342,6 +351,7 @@ footer{color:#6B6F76!important;padding-bottom:70px}
         <div class="pay">
           <button class="btn" id="donaBtn" type="submit" value="PayPal">Dona € 25 con PayPal</button>
           <div class="pp-sum" id="ppSum" hidden></div>
+          <div class="notice" id="donaNotice" hidden></div>
           <div id="ppButtons" hidden>
             <p class="pp-lab"><span class="pp-ic">💛</span> Con il tuo conto <b>PayPal</b></p>
             <div id="ppPaypal" class="pp-slot"></div>
@@ -351,8 +361,7 @@ footer{color:#6B6F76!important;padding-bottom:70px}
             <p class="pp-trust">🔒 Pagamento sicuro gestito da PayPal · i soldi vanno direttamente alla parrocchia</p>
           </div>
         </div>
-        <div class="notice" id="donaNotice" hidden></div>
-      </form>
+              </form>
       <div class="iban">
         <h3 class="iban-t"><span class="pp-ic">🏦</span> Preferisci il bonifico?</h3>
         <dl class="iban-dl">
@@ -634,10 +643,19 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     var t = document.getElementById("dedica"), box = document.getElementById("donaNotice");
     if (dedicaChiesta || t.value.trim()) return false;
     dedicaChiesta = true;
-    box.className = "notice ask"; box.hidden = false;
-    box.innerHTML = '<p>Vuoi lasciare due parole ai ragazzi? 💛 Puoi anche saltare.</p><div class="ask-row"><button type="button" class="link-btn" id="askSi">Scrivo una dedica</button><button type="button" class="link-btn" id="askNo">Dono senza</button></div>';
-    document.getElementById("askSi").onclick = function(){ box.hidden = true; t.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(function(){ t.focus(); }, 350); };
-    document.getElementById("askNo").onclick = function(){ box.className = "notice"; box.textContent = "Va bene! Ora premi di nuovo il pulsante per donare."; };
+    var m = document.createElement("div"); m.className = "ask-bg"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+    m.innerHTML = '<div class="ask-card"><div class="ask-ic">💛</div><h3>Vuoi lasciare una dedica ai ragazzi?</h3><p>La leggeranno prima di partire per Seul. Non è obbligatoria.</p><button type="button" class="ask-si">✍️ Scrivo una dedica</button><button type="button" class="ask-no">Continua senza dedica</button></div>';
+    document.body.appendChild(m);
+    function chiudi(){ m.remove(); }
+    m.querySelector(".ask-si").onclick = function(){ chiudi(); t.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(function(){ t.focus(); }, 400); };
+    m.querySelector(".ask-no").onclick = function(){
+      chiudi();
+      box.className = "notice go"; box.hidden = false;
+      box.textContent = "👍 Ok! Ora premi di nuovo il pulsante per confermare la donazione.";
+      var pp = document.getElementById("ppButtons"); (pp.hidden ? btn : pp).scrollIntoView({ block: "center", behavior: "smooth" });
+      pp.classList.add("pulse"); setTimeout(function(){ pp.classList.remove("pulse"); }, 2400);
+    };
+    m.addEventListener("click", function(e){ if (e.target === m) chiudi(); });
     return true;
   }
   var PP_CLIENT = "BAARorunpPO0kfGhsDF0_4zeKP3uG0owqLP6XrlI7U9vwP4sjj4nRHrOu2rjwx2hNhpeYUXmPo1EZI0PFo";
