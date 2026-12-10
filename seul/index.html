@@ -252,6 +252,7 @@ footer{color:#6B6F76!important;padding-bottom:70px}
 .iban-act{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.iban-act .link-btn{flex:1;text-align:center;padding:10px 12px;font-size:14px;background:#FFFFFF;border-radius:10px;text-decoration:none}
 .iban .iban-hint{display:block;font-size:12px;color:#6B6F76}.iban .mail-box{margin-top:12px}
 .notice.ask{background:#FFFDF6;border:1px solid #EADFC3;text-align:center}.notice.ask p{margin:0 0 10px;font-size:14px;color:var(--ink)}.ask-row{display:flex;gap:10px}.ask-row .link-btn{flex:1;padding:10px;font-size:14px;border-radius:10px;background:#FFFFFF}#askSi{background:var(--notte);color:#FFFFFF;border-color:var(--notte)}
+.pp-fake{width:100%;height:48px;border:0;border-radius:24px;cursor:pointer;font:600 15px Arial,sans-serif;display:flex;align-items:center;justify-content:center}.pp-fake-y{background:#FFC439;color:#003087}.pp-fake-y i{font:italic 800 20px Arial,sans-serif}.pp-fake-b{background:#2C2E2F;color:#FFFFFF}
 </style>
 </head>
 <body>
@@ -687,7 +688,25 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     sc.onerror = function(){ btn.hidden = false; document.getElementById("ppSum").hidden = true; };
     document.head.appendChild(sc);
   }
-  if (LIVE) startPayPal();
+  function startDemoPay(){
+    btn.hidden = true; var sum = document.getElementById("ppSum"); sum.hidden = false; ppSum();
+    chips.forEach(function(c){ c.addEventListener("click", ppSum); }); imp.addEventListener("input", ppSum);
+    document.getElementById("ppButtons").hidden = false;
+    var box = document.getElementById("donaNotice");
+    function finto(html, cls, via){
+      var b = document.createElement("button"); b.type = "button"; b.className = "pp-fake " + cls; b.innerHTML = html;
+      b.addEventListener("click", function(){
+        if (chiediDedica()) return;
+        var n = document.getElementById("nome").value.replace(/\s+/g, " ").trim().slice(0, 40) || "Anonimo";
+        box.className = "notice"; box.hidden = false;
+        box.textContent = "Anteprima: qui si aprirebbe " + via + " per € " + fmt(amount) + ". Sulla mappa comparirebbe “" + n + "” con +" + fmt(amount) + " km.";
+      });
+      return b;
+    }
+    document.getElementById("ppPaypal").appendChild(finto("<i>PayPal</i>", "pp-fake-y", "PayPal"));
+    document.getElementById("ppCard").appendChild(finto("💳 Carta di debito o di credito", "pp-fake-b", "il pagamento con carta"));
+  }
+  if (LIVE) startPayPal(); else startDemoPay();
   var MAIL_TO = "darosetoaseul@gmail.com";
   document.getElementById("mailBtn").addEventListener("click", function(e){
     e.preventDefault();
