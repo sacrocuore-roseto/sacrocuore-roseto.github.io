@@ -262,6 +262,14 @@ footer{color:#6B6F76!important;padding-bottom:70px}
 @keyframes askIn{from{opacity:0}to{opacity:1}}
 .notice.go{background:#FFF6D1;border:2px solid #D93025;color:var(--notte);font-weight:600;text-align:center;font-size:14px;margin:0 0 12px}
 .notice.go.pulse{animation:goPulse 1s ease-in-out 3}@keyframes goPulse{50%{transform:scale(1.03);box-shadow:0 0 0 6px rgba(217,48,37,.25)}}@media (prefers-reduced-motion:reduce){.notice.go.pulse{animation:none}}
+.gmg{display:flex;align-items:center;gap:18px;background:#FFFFFF;border-radius:18px;padding:16px 18px;box-shadow:0 6px 22px rgba(14,33,71,.08)}
+.gmg img{width:110px;height:auto;flex:none}.gmg h2{margin:0;font:800 26px/1.1 "Fraunces",Georgia,serif;color:var(--notte)}
+.gmg-k{margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D93025}
+.gmg-d{margin:4px 0 6px;font-size:14px;font-weight:600;color:#4A4E55}.gmg-m{margin:0;font:italic 15px/1.4 "Fraunces",Georgia,serif;color:var(--notte)}.gmg-m span{font-style:normal;font-size:12px;color:#8A8F98}
+.ricordo{margin:0;border-radius:18px;overflow:hidden;background:var(--notte);box-shadow:0 10px 28px rgba(14,33,71,.2)}
+.ricordo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.ricordo figcaption{padding:14px 16px;color:#FFFFFF;font-size:14px;line-height:1.45}.ricordo figcaption b{color:var(--oro2)}
+.ricordo figcaption span{display:block;margin-top:6px;font-size:11px;color:#8FA3C8}
 </style>
 </head>
 <body>
@@ -307,6 +315,16 @@ footer{color:#6B6F76!important;padding-bottom:70px}
     <div class="stat t-sky"><dt>Donazioni</dt><dd id="count">98</dd></div>
     <div class="stat t-sand"><dt id="leftLbl">Mancano a Seul</dt><dd id="left">6.739 km</dd></div>
   </dl>
+
+  <section class="gmg" aria-label="GMG Seul 2027">
+    <img src="logo-gmg-seul-2027.png" alt="Logo GMG Seul 2027" width="150" loading="lazy">
+    <div>
+      <p class="gmg-k">La meta</p>
+      <h2>GMG Seul 2027</h2>
+      <p class="gmg-d">3-8 agosto 2027 · Corea del Sud</p>
+      <p class="gmg-m">«Abbiate coraggio: io ho vinto il mondo!» <span>(Gv 16,33)</span></p>
+    </div>
+  </section>
 
   <section class="intro" aria-label="Chi siamo">
     <p>Noi giovani della parrocchia Sacro Cuore ci stiamo preparando per il pellegrinaggio alla <b>GMG di Seul 2027</b>. Per alleggerire il peso del viaggio, per noi e per le nostre famiglie, abbiamo pensato a tante iniziative, perché nessun ragazzo resti a casa e tutti possano vivere questo incontro unico.</p>
@@ -407,6 +425,11 @@ footer{color:#6B6F76!important;padding-bottom:70px}
       </ol>
     </section>
   </div>
+
+  <figure class="ricordo">
+    <img src="lisbona-2023.jpg" alt="Folla di giovani con bandiere alla GMG di Lisbona 2023" loading="lazy" width="1400" height="934">
+    <figcaption><b>Lisbona 2023:</b> un milione e mezzo di giovani da tutto il mondo. Nel 2027 tocca a Seul, e ci saremo anche noi.<span>Foto: Mick Haupt / Unsplash</span></figcaption>
+  </figure>
 
   <a class="cta" id="cta" href="#donaTitle">Adotta un tratto</a>
   <footer>Parrocchia Sacro Cuore, Roseto degli Abruzzi · La mappa si aggiorna da sola più volte al giorno</footer>
