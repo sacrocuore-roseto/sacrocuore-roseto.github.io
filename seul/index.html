@@ -260,7 +260,7 @@ footer{color:#6B6F76!important;padding-bottom:70px}
 .ask-card button{display:block;width:100%;border-radius:12px;padding:13px;font:700 16px var(--font-body);cursor:pointer;margin-top:10px}
 .ask-si{background:var(--notte);color:#FFFFFF;border:0}.ask-no{background:#FFFFFF;color:var(--notte);border:1.5px solid #D8CFB8}
 @keyframes askIn{from{opacity:0}to{opacity:1}}
-.notice.go{background:#FFF6D1;border:2px solid var(--oro);color:var(--notte);font-weight:600;text-align:center;font-size:14px;margin:0 0 12px}
+.notice.go{background:#FFF6D1;border:2px solid #D93025;color:var(--notte);font-weight:600;text-align:center;font-size:14px;margin:0 0 12px}
 #ppButtons.pulse{animation:pp 1.2s ease 2}@keyframes pp{50%{transform:scale(1.02);filter:drop-shadow(0 0 10px rgba(232,184,0,.7))}}
 </style>
 </head>
@@ -651,7 +651,7 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     m.querySelector(".ask-no").onclick = function(){
       chiudi();
       box.className = "notice go"; box.hidden = false;
-      box.textContent = "👍 Ok, continuiamo senza dedica! Clicca di nuovo per donare.";
+      box.textContent = "👇 Ok, continuiamo senza dedica! Clicca di nuovo per donare.";
       var pp = document.getElementById("ppButtons"); (pp.hidden ? btn : pp).scrollIntoView({ block: "center", behavior: "smooth" });
       pp.classList.add("pulse"); setTimeout(function(){ pp.classList.remove("pulse"); }, 2400);
     };
