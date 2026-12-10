@@ -237,6 +237,20 @@ footer{color:#6B6F76!important;padding-bottom:70px}
 .yt .play::after{content:"";position:absolute;left:29px;top:22px;border-left:20px solid var(--notte);border-top:14px solid transparent;border-bottom:14px solid transparent}
 .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pp-sum{margin:4px 0 10px;text-align:center;font-size:15px;color:var(--notte)}#ppButtons{width:100%;max-width:460px;margin:0 auto}.pp-slot{width:100%}.pp-lab{margin:14px 0 6px;text-align:center;font-size:14px;color:#4A4E55}.pp-lab:first-child{margin-top:4px}.pp-lab b{color:var(--notte)}.notice.ok{background:#E6F4EA;border-color:#B7DFC2;color:#14532D}
+.pp-sum{margin:6px 0 14px;padding:14px 16px;border-radius:14px;background:var(--notte);color:#FFFFFF;text-align:center;display:flex;flex-direction:column;gap:2px}
+.pp-sum[hidden]{display:none}.pp-sum .l{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#C9D6F2}
+.pp-sum .v{font:800 34px/1.1 "Fraunces",Georgia,serif;color:var(--oro2)}.pp-sum .k{font-size:13px;color:#DCE6F8}
+.pp-lab{margin:16px 0 8px;text-align:center;font-size:14px;color:#4A4E55}.pp-lab b{color:var(--notte)}.pp-ic{font-size:16px}
+.pp-or{display:flex;align-items:center;gap:12px;margin:18px 0 4px;color:#8A8F98;font-size:12px;text-transform:uppercase;letter-spacing:.12em}
+.pp-or::before,.pp-or::after{content:"";flex:1;height:1px;background:#E3DCCB}.pp-or[hidden]{display:none}
+.pp-trust{margin:14px 0 0;text-align:center;font-size:12px;color:#6B6F76}
+.iban{display:block!important;margin-top:34px!important;padding:18px 16px!important;border:1px solid #EADFC3!important;border-radius:16px;background:var(--carta);color:var(--ink)!important}
+.iban-t{margin:0 0 12px;font:700 19px "Fraunces",Georgia,serif;color:var(--notte)}
+.iban-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 14px;font-size:14px}
+.iban-dl dt{color:#6B6F76}.iban-dl dd{margin:0;font-weight:600;color:var(--ink)}
+.iban-dl code{font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--notte);word-break:break-word}
+.iban-act{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.iban-act .link-btn{flex:1;text-align:center;padding:10px 12px;font-size:14px;background:#FFFFFF;border-radius:10px;text-decoration:none}
+.iban .iban-hint{display:block;font-size:12px;color:#6B6F76}.iban .mail-box{margin-top:12px}
 </style>
 </head>
 <body>
@@ -325,22 +339,29 @@ footer{color:#6B6F76!important;padding-bottom:70px}
         </div>
         <div class="pay">
           <button class="btn" id="donaBtn" type="submit" value="PayPal">Dona € 25 con PayPal</button>
-          <p class="pp-sum" id="ppSum" hidden>Stai donando <b>€ 25</b> · 25 km</p>
+          <div class="pp-sum" id="ppSum" hidden></div>
           <div id="ppButtons" hidden>
-            <p class="pp-lab">Hai PayPal?</p>
+            <p class="pp-lab"><span class="pp-ic">💛</span> Con il tuo conto <b>PayPal</b></p>
             <div id="ppPaypal" class="pp-slot"></div>
-            <p class="pp-lab" id="ppCardLab">Non hai PayPal? <b>Paga con la carta</b></p>
+            <div class="pp-or" id="ppOr"><span>oppure</span></div>
+            <p class="pp-lab" id="ppCardLab"><span class="pp-ic">💳</span> Con <b>carta di debito, credito o prepagata</b>, anche senza PayPal</p>
             <div id="ppCard" class="pp-slot"></div>
+            <p class="pp-trust">🔒 Pagamento sicuro gestito da PayPal · i soldi vanno direttamente alla parrocchia</p>
           </div>
         </div>
         <div class="notice" id="donaNotice" hidden></div>
       </form>
       <div class="iban">
-        <span>Preferisci il bonifico?</span>
-        <span class="iban-who">Intestato a <b>Parrocchia del Sacro Cuore</b> · causale <b>Da Roseto a Seul</b></span>
-        <code id="ibanTxt">IT33 X070 8677 0200 0000 0019 144</code>
-        <button class="link-btn" type="button" id="copyIban">Copia IBAN</button>
-        <a class="link-btn mail-btn" id="mailBtn" href="#">Invia la contabile</a>
+        <h3 class="iban-t"><span class="pp-ic">🏦</span> Preferisci il bonifico?</h3>
+        <dl class="iban-dl">
+          <dt>Intestato a</dt><dd>Parrocchia del Sacro Cuore</dd>
+          <dt>Causale</dt><dd>Da Roseto a Seul</dd>
+          <dt>IBAN</dt><dd><code id="ibanTxt">IT33 X070 8677 0200 0000 0019 144</code></dd>
+        </dl>
+        <div class="iban-act">
+          <button class="link-btn" type="button" id="copyIban">Copia IBAN</button>
+          <a class="link-btn mail-btn" id="mailBtn" href="#">Invia la contabile</a>
+        </div>
         <span class="iban-hint">Dopo il bonifico, invia la contabile in PDF a darosetoaseul@gmail.com: il pulsante apre la mail già pronta, ricordati di allegare il file.</span>
         <div class="mail-box" id="mailBox" hidden>
           <p>Se non si è aperto il programma di posta, scegli tu come inviarla:</p>
@@ -606,7 +627,7 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     box.hidden = false;
   });
   var PP_CLIENT = "BAARorunpPO0kfGhsDF0_4zeKP3uG0owqLP6XrlI7U9vwP4sjj4nRHrOu2rjwx2hNhpeYUXmPo1EZI0PFo";
-  function ppSum(){ var el = document.getElementById("ppSum"); el.innerHTML = "Stai donando <b>€ " + fmt(amount) + "</b> · " + fmt(amount) + " km"; }
+  function ppSum(){ var el = document.getElementById("ppSum"); el.innerHTML = "<span class=\"l\">Stai donando</span><span class=\"v\">€ " + fmt(amount) + "</span><span class=\"k\">= " + fmt(amount) + " km del cammino verso Seul</span>"; }
   function startPayPal(){
     var box = document.getElementById("donaNotice");
     btn.hidden = true; document.getElementById("ppSum").hidden = false; ppSum();
@@ -646,7 +667,7 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
       }
       rendi(paypal.FUNDING.PAYPAL, { shape: "pill", color: "gold", label: "paypal", height: 48 }, "#ppPaypal");
       if (!rendi(paypal.FUNDING.CARD, { shape: "pill", color: "black", height: 48 }, "#ppCard")){
-        document.getElementById("ppCardLab").hidden = true;
+        document.getElementById("ppCardLab").hidden = true; document.getElementById("ppOr").hidden = true;
       }
     };
     sc.onerror = function(){ btn.hidden = false; document.getElementById("ppSum").hidden = true; };
