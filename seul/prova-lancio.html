@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Da Roseto a Seul · Parrocchia Sacro Cuore</title>
+<meta name="description" content="Verso la GMG di Seul 2027: ogni euro donato è un chilometro di cammino per i giovani della Parrocchia Sacro Cuore di Roseto degli Abruzzi.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Parrocchia Sacro Cuore Roseto">
+<meta property="og:title" content="Da Roseto a Seul">
+<meta property="og:description" content="Verso la GMG di Seul 2027: ogni euro donato è un chilometro di cammino per i giovani della Parrocchia Sacro Cuore. Adotta un tratto!">
+<meta property="og:url" content="https://sacrocuore-roseto.github.io/seul/">
+<meta property="og:image" content="https://sacrocuore-roseto.github.io/seul/anteprima-link-v5.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1A73E8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Roboto:wght@400;500;700;900&family=Roboto+Condensed:wght@500;700&display=swap">
+<style>
+body{margin:0}
+img{max-width:100%}
+/* Layout: stile Google Maps, sempre chiaro. Mare azzurro, terre verdi chiare da cartina fisica, percorso blu con bordo bianco, segnaposto rosso */
+:root{
+  --bg:#BEDD92;
+  --sky:#CDE7F6;
+  --leaf:#D9ECC4;
+  --sand:#F5E3A8;
+  --clay:#E8D2B4;
+  --surface:#FFFFFF;
+  --ink:#202124;
+  --muted:#5F6368;
+  --line:#E3E5E1;
+  --ocean:#9CCDEB;
+  --land:#E4EDD3;
+  --land2:#EFE9D6;
+  --border:#B9A9C9;
+  --route:#1A73E8;
+  --route-soft:#8AB4F8;
+  --pin:#EA4335;
+  --pin-soft:#FCE8E6;
+  --ok:#188038;
+  --font-display:"Roboto","Segoe UI",system-ui,sans-serif;
+  --font-body:"Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.t-leaf{--tone:var(--leaf)}.t-sky{--tone:var(--sky)}.t-sand{--tone:var(--sand)}.t-clay{--tone:var(--clay)}
+body{background-color:var(--bg);background-image:linear-gradient(180deg,#86C3EA 0,#A6D8BC 22%,#BEDD92 45%,#EBCF78 72%,#E0AE6E 100%);background-attachment:scroll;color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1060px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px;display:flex;flex-direction:column;gap:22px}
+
+.preview-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--pin-soft);border-radius:12px;padding:10px 14px;font-size:13px}
+.preview-bar strong{font-family:var(--font-body);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--pin)}
+.preview-bar label{display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0;font-weight:500}
+.preview-bar input[type=range]{flex:1;min-width:0;accent-color:var(--pin)}
+.preview-bar output{font-variant-numeric:tabular-nums;font-weight:600;min-width:68px;text-align:right}
+
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 20px}
+.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-family:var(--font-display);font-weight:800;font-size:clamp(30px,6vw,48px);line-height:1.02;margin:4px 0 0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-family:var(--font-display);font-weight:700;font-size:20px;margin:0 0 12px;text-wrap:balance}
+.lead{color:var(--muted);max-width:62ch;margin:0}
+.intro{background:rgba(255,255,255,.72);border:1px solid rgba(90,80,50,.12);border-radius:16px;padding:16px 20px;font-size:15.5px;line-height:1.6;color:var(--ink)}
+.intro p{margin:0 0 10px;max-width:80ch}
+.intro p:last-child{margin-bottom:0}
+.intro .grazie{font-style:italic;color:#3C4043}
+
+/* mappa */
+.mapcard{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#B5DCF1,var(--ocean));border:1px solid rgba(60,90,60,.18);box-shadow:0 6px 24px rgba(70,90,60,.12)}
+.map-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.map-scroll svg{display:block;width:100%;min-width:880px;height:auto}
+.city{font-family:"Roboto Condensed","Roboto",sans-serif;font-weight:700;font-size:15px;fill:var(--ink);paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:round}
+.city.far{fill:var(--muted)}
+.trip{position:absolute;left:14px;right:14px;bottom:14px;background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(60,64,67,.25);display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;max-width:560px}
+.trip .km{font-family:var(--font-display);font-weight:800;font-size:clamp(30px,6vw,42px);line-height:1;color:var(--route);font-variant-numeric:tabular-nums;grid-row:span 2}
+.trip .km small{font-size:.42em;color:var(--ink);margin-left:4px}
+.trip .next{font-size:14px}
+.trip .next b{font-family:var(--font-display)}
+.trip .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.trip .bar i{display:block;height:100%;background:var(--route);border-radius:99px;transition:width .5s ease}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:#3C4043;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--route)}
+.legend i.d{background:repeating-linear-gradient(90deg,var(--route-soft) 0 4px,transparent 4px 8px)}
+.legend i.r{background:#F29900}
+.feed .empty{display:block;padding:14px 0;color:var(--muted);font-size:14px;border:0}
+.legend i.p{width:10px;height:10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--pin)}
+@media (max-width:560px){.trip{position:static;margin:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line);max-width:none}}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:linear-gradient(150deg,var(--tone,var(--sky)) 0%,var(--surface) 85%);border:1px solid rgba(90,80,50,.14);border-radius:14px;padding:12px 14px}
+.stat dt{font-size:12px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.stat dd{margin:2px 0 0;font-family:var(--font-display);font-weight:800;font-size:clamp(18px,4vw,24px);font-variant-numeric:tabular-nums}
+
+.panel{background:linear-gradient(165deg,var(--tone,var(--sky)) 0%,var(--surface) 60%);border:1px solid rgba(90,80,50,.14);border-radius:18px;padding:18px}
+.grid{display:grid;grid-template-columns:1fr;gap:20px}
+@media (min-width:840px){.grid{grid-template-columns:1fr 1fr}}
+.grid>*{min-width:0}
+
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 14px}
+.chip{font:700 15px var(--font-display);padding:12px 6px;border-radius:12px;border:1.5px solid rgba(90,80,50,.18);background:#FFFFFF;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.chip small{display:block;font:500 11px var(--font-body);color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--route);background:var(--route);color:#FFFFFF}
+.chip[aria-pressed="true"] small{color:#FFFFFF;opacity:.85}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,.link-btn:focus-visible{outline:3px solid var(--pin);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:13px;font-weight:600}
+.field input,.field textarea{font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid rgba(90,80,50,.18);background:#FFFFFF;color:var(--ink);width:100%}
+.field textarea{resize:vertical;min-height:60px}
+.hint{font-size:12px;color:var(--muted);font-weight:400}
+.btn{font:700 16px var(--font-display);width:100%;padding:14px;border:0;border-radius:12px;background:var(--route);color:#FFFFFF;cursor:pointer}
+.btn:hover{filter:brightness(1.06)}
+.pay{display:grid;grid-template-columns:1fr;gap:8px}
+.btn.sp{background:#EF4128}
+.more{margin-top:12px;width:100%;font:600 14px var(--font-body);padding:10px;border-radius:10px;border:1.5px solid rgba(90,80,50,.18);background:#FFFFFF;color:var(--route);cursor:pointer}
+.more:focus-visible{outline:3px solid var(--pin);outline-offset:2px}
+.feed.all{max-height:460px;overflow-y:auto;padding-right:6px}
+.notice{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--pin-soft);font-size:13px}
+.iban{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mail-btn{text-decoration:none;display:inline-block}
+.iban-hint{flex-basis:100%;font-size:12px}.iban-who{flex-basis:100%;font-size:13px;color:var(--ink)}
+.mail-box{flex-basis:100%;background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink)}
+.mail-box p{margin:0 0 8px;font-size:13px}
+.mail-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.mail-row a.link-btn{text-decoration:none}
+.mail-box .mail-note{margin:0;color:var(--muted);font-size:12px}
+.iban code{font-size:13px;color:var(--ink);user-select:all;word-break:break-all}
+.link-btn{font:600 13px var(--font-body);background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer}
+
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:44px 1fr auto;gap:2px 12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}
+.feed li:last-child{border-bottom:0}
+.av{grid-row:span 2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--font-display);background:#E8F0FE;color:var(--route)}
+.feed .who{font-weight:600;min-width:0}
+.feed .km{font-family:var(--font-display);font-weight:800;color:var(--route);font-variant-numeric:tabular-nums;text-align:right}
+.feed .sub{font-size:12px;color:var(--muted);min-width:0}
+.feed .when{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--pin-soft);color:var(--ink);margin-left:6px;vertical-align:1px}
+
+.route{list-style:none;margin:0;padding:0;position:relative}
+.route li{display:grid;grid-template-columns:28px 1fr auto;gap:2px 12px;padding:0 0 16px;position:relative}
+.route li::before{content:"";position:absolute;left:13px;top:22px;bottom:-2px;width:2px;background:var(--line)}
+.route li.done::before{background:var(--route)}
+.route li:last-child::before{display:none}
+.route .pt{width:16px;height:16px;border-radius:50%;border:3px solid var(--route-soft);background:var(--surface);margin:4px 0 0 6px;position:relative;z-index:1}
+.route li.done .pt{background:var(--route);border-color:var(--route)}
+.route li.next .pt{background:var(--pin);border-color:var(--pin-soft);box-shadow:0 0 0 4px var(--pin-soft)}
+.route h3{margin:0;font:700 16px var(--font-display)}
+.route .k{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:3px}
+.route p{grid-column:2/4;margin:0;font-size:13px;color:var(--muted)}
+.state{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-left:8px}
+.state.done{color:var(--ok)}.state.next{color:var(--pin)}
+
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;counter-reset:s;list-style:none;padding:0;margin:0}
+.how li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:14px}
+.how li::before{content:counter(s);font:800 15px var(--font-display);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#E8F0FE;color:var(--route);flex:none}
+footer{font-size:12px;color:#3C4043;text-align:center;padding-top:6px}
+@media (prefers-reduced-motion: reduce){.trip .bar i{transition:none}.pulse{display:none}}
+
+.sc-top{background:#FFDC00;display:flex;align-items:center;justify-content:center;position:relative;padding:10px 16px}
+.sc-top img{height:70px;width:auto;display:block}
+.sc-top .home{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);font:700 14px "Open Sans",system-ui,sans-serif;color:#222;text-decoration:none;background:rgba(255,255,255,.6);padding:6px 12px;border-radius:5px}
+.sc-top .home:focus-visible{outline:3px solid #1A73E8;outline-offset:2px}
+@media (max-width:520px){.sc-top{justify-content:flex-end}.sc-top img{height:56px}}
+.bgmap{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none}.bgmap svg{position:absolute;top:0;left:0;width:auto;will-change:transform}.bgmap::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.32)}body{background:#9FD3F2!important;background-image:none!important}.intro,.top,.panel,.stat{background:#FFFFFF!important}.top{border-radius:16px;padding:12px 18px}.mapcard{border:6px solid #FFFFFF!important;box-shadow:0 12px 32px rgba(20,50,90,.30)!important}.panel,.stat,.intro,.top{border:1.5px solid rgba(255,255,255,.95)!important;box-shadow:0 6px 18px rgba(20,50,90,.16)}.legend{background:rgba(255,255,255,.92);border-radius:12px;padding:8px 12px;box-shadow:0 4px 12px rgba(20,50,90,.12)}.stat dt{color:#1A73E8!important;font-weight:600}.panel h2{padding-bottom:10px;border-bottom:2px solid #E8F0FE}.mapcard{background:linear-gradient(180deg,#081530,#132C5C)!important}.city{fill:#FFFFFF!important;stroke:#0B1D40!important}.city.far{fill:#C9D6F2!important}.legend i:not(.p):not(.d):not(.r){background:#E8B800!important}.legend i.d{background:repeating-linear-gradient(90deg,#E8B800 0 4px,transparent 4px 8px)!important}.legend i.r{background:#FF6B3D!important}
+:root{--notte:#0E2147;--notte2:#16346B;--oro:#E8B800;--oro2:#FFE033;--carta:#F7F1E4;--inchiostro:#22252B}
+body{background:var(--carta)!important;background-image:none!important;color:var(--inchiostro)}
+.wrap{gap:26px}
+h1,h2,.sn{font-family:"Fraunces",Georgia,serif!important}
+.hero{background:radial-gradient(120% 80% at 30% 0%,#1D3F7E 0,var(--notte) 60%);color:#FFFFFF;border-radius:24px;padding:22px 16px 16px;margin-inline:-4px;box-shadow:0 18px 40px rgba(14,33,71,.35);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 12% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 12%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 55% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 90% 40%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 30% 8%,#fff 50%,transparent 51%);opacity:.5;pointer-events:none}
+.hero .eyebrow{color:var(--oro)!important;text-align:center;font-size:11px}
+.hero h1{color:#FFFFFF;text-align:center;font-weight:800;font-size:clamp(38px,10vw,64px);margin:6px 0 4px;letter-spacing:-.01em}
+.hero h1 em{font-style:italic;font-weight:400;color:var(--oro2)}
+.hero .sotto{text-align:center;color:#C9D6F2;margin:0 auto 16px;max-width:34ch;font-size:15px}
+.hero .mapcard{border:0!important;border-radius:16px;box-shadow:none!important;background:transparent!important}
+.hero .trip{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12);color:#FFFFFF;box-shadow:none!important}
+@media (max-width:560px){.hero .trip{border-radius:0 0 16px 16px;border-top:1px solid rgba(255,255,255,.12)}}
+.hero .trip .km{color:var(--oro2)!important;font-family:"Fraunces",Georgia,serif;font-size:clamp(40px,11vw,56px)!important}
+.hero .trip .km small{color:#FFFFFF!important}
+.hero .trip .next{color:#DCE6F8}.hero .trip .next b{color:#FFFFFF}
+.hero .trip .bar{background:rgba(255,255,255,.15)!important}.hero .trip .bar i{background:var(--oro2)!important}
+.hero .legend{background:transparent!important;box-shadow:none!important;color:#C9D6F2!important;justify-content:center;padding:10px 0 0!important}
+.top{display:none}
+.stats{gap:10px}
+.stat{background:#FFFFFF!important;border:0!important;border-top:3px solid var(--oro)!important;border-radius:14px;box-shadow:0 4px 14px rgba(14,33,71,.08)!important;text-align:center}
+.stat dt{color:#6B6F76!important;font-size:11px}
+.stat dd{color:var(--notte);font-family:"Fraunces",Georgia,serif!important}
+.intro{background:#FFFDF8!important;border:0!important;border-radius:4px 4px 18px 18px;box-shadow:0 6px 22px rgba(60,45,20,.10)!important;padding:26px 22px!important;font-family:"Fraunces",Georgia,serif;font-size:18px!important;line-height:1.6!important;position:relative;background-image:repeating-linear-gradient(180deg,transparent 0 28.5px,rgba(14,33,71,.06) 28.5px 29.5px)!important}
+.intro::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,var(--notte) 0 14px,var(--oro) 14px 28px);border-radius:4px 4px 0 0}
+.intro b{font-weight:600;color:var(--notte)}
+.intro .firma{text-align:right;font-style:italic;color:var(--notte);margin-top:14px!important}
+.intro .grazie{font-size:15px;color:#6B6F76;text-align:right}
+.panel{background:#FFFFFF!important;border:0!important;border-radius:18px;box-shadow:0 6px 22px rgba(14,33,71,.08)!important}
+.panel h2{font-size:24px;color:var(--notte);border-bottom:2px solid #F0E6C8!important;padding-bottom:10px}
+.chip[aria-pressed="true"],.btn{background:var(--notte)!important;border-color:var(--notte)!important;color:#FFFFFF}
+.btn{font-size:17px;box-shadow:0 6px 16px rgba(14,33,71,.25)}
+.chip{border-radius:999px!important}
+/* cartoline */
+.feed li{background:#FFFDF8;border:1px solid #EEE4CC;border-radius:6px;padding:12px 12px 12px 10px!important;margin:0 0 12px;box-shadow:0 3px 10px rgba(60,45,20,.08);transform:rotate(-.6deg);border-bottom:1px solid #EEE4CC!important;position:relative}
+.feed li:nth-child(even){transform:rotate(.6deg)}
+.feed li::after{content:"";position:absolute;top:8px;right:8px;width:22px;height:26px;border:2px dashed #E5D7AE;border-radius:3px;opacity:.8}
+.feed .av{background:var(--notte)!important;color:var(--oro2)!important}
+.feed .km{color:var(--notte)!important;padding-right:30px}
+.feed .when{padding-right:30px}
+.feed .sub{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:14px!important;color:#4A4E55!important}
+.more{color:var(--notte)!important;border-radius:999px!important}
+/* passaporto */
+.route{display:grid!important;grid-template-columns:repeat(2,1fr);gap:18px 12px}
+@media (min-width:640px){.route{grid-template-columns:repeat(3,1fr)}}
+.route li{display:flex!important;flex-direction:column;align-items:center;text-align:center;padding:0!important}
+.route li::before{display:none!important}
+.stamp{width:118px;height:118px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transform:rotate(var(--rot));border:3px solid currentColor;outline:1.5px solid currentColor;outline-offset:-9px;color:#B9BDC6}
+.route li.todo .stamp{border-style:dashed;outline-style:dashed;background:transparent}
+.route li.done .stamp{color:var(--notte);background:radial-gradient(circle,rgba(232,184,0,.10),transparent 70%)}
+.route li.next .stamp{color:#C5221F;border-style:dashed;animation:pulsa 2s ease-in-out infinite}
+@keyframes pulsa{50%{transform:rotate(var(--rot)) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.route li.next .stamp{animation:none}}
+.sn{font-weight:800;font-size:15px;line-height:1.05;max-width:90px}
+.sk{font-size:11px;font-variant-numeric:tabular-nums}
+.ss{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.route p{font-size:12px!important;color:#6B6F76!important;margin:8px 0 0!important;grid-column:auto!important}
+.how li::before{background:var(--notte)!important;color:var(--oro2)!important}
+footer{color:#6B6F76!important;padding-bottom:70px}
+/* pulsante fisso */
+.cta{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:var(--oro2);color:var(--notte);font:800 16px "Roboto",sans-serif;text-decoration:none;padding:14px 26px;border-radius:999px;box-shadow:0 10px 26px rgba(14,33,71,.35);transition:opacity .25s,transform .25s;white-space:nowrap}
+.cta.off,.cta.top{opacity:0;pointer-events:none;transform:translate(-50%,20px)}
+.video{background:var(--notte);color:#FFFFFF;border-radius:18px;padding:18px 16px 16px;box-shadow:0 10px 26px rgba(14,33,71,.25)}
+.video h2{font-family:"Fraunces",Georgia,serif;font-size:26px;margin:0 0 4px;color:#FFFFFF;text-align:center}
+.video .vsub{margin:0 0 14px;text-align:center;color:#C9D6F2;font-size:14px}
+.yt{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.yt video{width:100%;height:100%;object-fit:cover;display:block;background:#000}.yt .play{border:0;cursor:pointer;padding:0}.yt .play[hidden]{display:none}.video .vcred{margin:10px 0 0;text-align:center;color:#8FA3C8;font-size:12px}
+.yt .play{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:#FFFFFF;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.yt .play::after{content:"";position:absolute;left:29px;top:22px;border-left:20px solid var(--notte);border-top:14px solid transparent;border-bottom:14px solid transparent}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pp-sum{margin:4px 0 10px;text-align:center;font-size:15px;color:var(--notte)}#ppButtons{width:100%;max-width:460px;margin:0 auto}.pp-slot{width:100%}.pp-lab{margin:14px 0 6px;text-align:center;font-size:14px;color:#4A4E55}.pp-lab:first-child{margin-top:4px}.pp-lab b{color:var(--notte)}.notice.ok{background:#E6F4EA;border-color:#B7DFC2;color:#14532D}
+.pp-sum{margin:6px 0 14px;padding:14px 16px;border-radius:14px;background:var(--notte);color:#FFFFFF;text-align:center;display:flex;flex-direction:column;gap:2px}
+.pp-sum[hidden]{display:none}.pp-sum .l{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#C9D6F2}
+.pp-sum .v{font:800 34px/1.1 "Fraunces",Georgia,serif;color:var(--oro2)}.pp-sum .k{font-size:13px;color:#DCE6F8}
+.pp-lab{margin:16px 0 8px;text-align:center;font-size:14px;color:#4A4E55}.pp-lab b{color:var(--notte)}.pp-ic{font-size:16px}
+.pp-or{display:flex;align-items:center;gap:12px;margin:18px 0 4px;color:#8A8F98;font-size:12px;text-transform:uppercase;letter-spacing:.12em}
+.pp-or::before,.pp-or::after{content:"";flex:1;height:1px;background:#E3DCCB}.pp-or[hidden]{display:none}
+.pp-trust{margin:14px 0 0;text-align:center;font-size:12px;color:#6B6F76}
+.iban{display:block!important;margin-top:34px!important;padding:18px 16px!important;border:1px solid #EADFC3!important;border-radius:16px;background:var(--carta);color:var(--ink)!important}
+.iban-t{margin:0 0 12px;font:700 19px "Fraunces",Georgia,serif;color:var(--notte)}
+.iban-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 14px;font-size:14px}
+.iban-dl dt{color:#6B6F76}.iban-dl dd{margin:0;font-weight:600;color:var(--ink)}
+.iban-dl code{font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--notte);word-break:break-word}
+.iban-act{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.iban-act .link-btn{flex:1;text-align:center;padding:10px 12px;font-size:14px;background:#FFFFFF;border-radius:10px;text-decoration:none}
+.iban .iban-hint{display:block;font-size:12px;color:#6B6F76}.iban .mail-box{margin-top:12px}
+.notice.ask{background:#FFFDF6;border:1px solid #EADFC3;text-align:center}.notice.ask p{margin:0 0 10px;font-size:14px;color:var(--ink)}.ask-row{display:flex;gap:10px}.ask-row .link-btn{flex:1;padding:10px;font-size:14px;border-radius:10px;background:#FFFFFF}#askSi{background:var(--notte);color:#FFFFFF;border-color:var(--notte)}
+.pp-fake{width:100%;height:48px;border:0;border-radius:24px;cursor:pointer;font:600 15px Arial,sans-serif;display:flex;align-items:center;justify-content:center}.pp-fake-y{background:#FFC439;color:#003087}.pp-fake-y i{font:italic 800 20px Arial,sans-serif}.pp-fake-b{background:#2C2E2F;color:#FFFFFF}
+.ask-bg{position:fixed;inset:0;z-index:2147483647;background:rgba(14,33,71,.55);display:flex;align-items:center;justify-content:center;padding:20px;animation:askIn .2s ease}
+.ask-card{background:#FFFDF6;border:3px solid var(--oro);border-radius:20px;max-width:380px;width:100%;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.ask-ic{font-size:34px;line-height:1}.ask-card h3{margin:8px 0 6px;font:800 22px/1.2 "Fraunces",Georgia,serif;color:var(--notte)}
+.ask-card p{margin:0 0 16px;font-size:14px;color:#4A4E55}
+.ask-card button{display:block;width:100%;border-radius:12px;padding:13px;font:700 16px var(--font-body);cursor:pointer;margin-top:10px}
+.ask-si{background:var(--notte);color:#FFFFFF;border:0}.ask-no{background:#FFFFFF;color:var(--notte);border:1.5px solid #D8CFB8}
+@keyframes askIn{from{opacity:0}to{opacity:1}}
+.notice.go{background:#FFF6D1;border:2px solid #D93025;color:var(--notte);font-weight:600;text-align:center;font-size:14px;margin:0 0 12px}
+.notice.go.pulse{animation:goPulse 1s ease-in-out 3}@keyframes goPulse{50%{transform:scale(1.03);box-shadow:0 0 0 6px rgba(217,48,37,.25)}}@media (prefers-reduced-motion:reduce){.notice.go.pulse{animation:none}}
+.gmg{display:flex;align-items:center;gap:18px;background:#FFFFFF;border-radius:18px;padding:16px 18px;box-shadow:0 6px 22px rgba(14,33,71,.08)}
+.gmg img{width:110px;height:auto;flex:none}.gmg h2{margin:0;font:800 26px/1.1 "Fraunces",Georgia,serif;color:var(--notte)}
+.gmg-k{margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D93025}
+.gmg-d{margin:4px 0 6px;font-size:14px;font-weight:600;color:#4A4E55}.gmg-m{margin:0;font:italic 15px/1.4 "Fraunces",Georgia,serif;color:var(--notte)}.gmg-m span{font-style:normal;font-size:12px;color:#8A8F98}
+.ricordo{margin:0;border-radius:18px;overflow:hidden;background:var(--notte);box-shadow:0 10px 28px rgba(14,33,71,.2)}
+.ricordo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.ricordo figcaption{padding:14px 16px;color:#FFFFFF;font-size:14px;line-height:1.45}.ricordo figcaption b{color:var(--oro2)}
+.ricordo figcaption span{display:block;margin-top:6px;font-size:11px;color:#8FA3C8}
+body.ask-open #ppButtons{visibility:hidden}
+.hero{padding-top:0!important}
+.cover{position:relative;margin:0 -16px 10px;height:300px;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 16px 6px;
+background:linear-gradient(180deg,rgba(14,33,71,.10) 0%,rgba(14,33,71,.30) 45%,rgba(14,33,71,.85) 78%,#0E2147 100%),url(lisbona-2023.jpg) center 30%/cover no-repeat}
+.cover .eyebrow{text-shadow:0 1px 6px rgba(0,0,0,.6)}.cover h1{text-shadow:0 3px 18px rgba(0,0,0,.55);margin-bottom:0!important}
+@media (min-width:700px){.cover{height:380px}}
+</style>
+</head>
+<body>
+<header class="sc-top">
+  <a class="home" href="../">&larr; Home</a>
+  <a href="../" aria-label="Parrocchia Sacro Cuore, Roseto degli Abruzzi"><img src="https://www.sacrocuoreroseto.it/wp-content/uploads/sacrocuoreroseto-logo.png" alt="Parrocchia Sacro Cuore, Roseto degli Abruzzi"></a>
+</header>
+<div class="wrap">
+
+  <div class="preview-bar" role="note" hidden>
+    <strong>Anteprima</strong>
+    <span>Nomi e cifre di esempio.</span>
+    <label for="sim">Simula la raccolta
+      <input id="sim" type="range" min="0" max="20760" step="10" value="3640">
+      <output id="simOut" for="sim">€ 3.640</output>
+    </label>
+  </div>
+
+  <section class="hero" aria-label="Il cammino">
+    <div class="cover" role="img" aria-label="Giovani con le bandiere alla GMG di Lisbona 2023">
+      <div class="eyebrow">Parrocchia Sacro Cuore · Roseto degli Abruzzi</div>
+      <h1>Da Roseto <em>a</em> Seul</h1>
+    </div>
+    <p class="sotto">Ogni euro donato è un chilometro del nostro cammino verso la GMG 2027</p>
+    <section class="mapcard" aria-label="Mappa del cammino">
+    <div class="map-scroll" id="mapScroll">
+      <svg id="map" viewBox="0 0 1000 400" role="img" aria-label="Mappa da Roseto a Seul con la posizione attuale della raccolta"></svg>
+    </div>
+    <div class="trip">
+      <div class="km"><span id="kmNow">3.640</span><small>km</small></div>
+      <div class="next" id="nextText">Prossima tappa: <b>Samarcanda</b></div>
+      <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+    </div>
+  </section>
+    <div class="legend">
+      <span><i></i>Cammino fatto</span>
+      <span><i class="d"></i>Da percorrere</span>
+      <span><i class="p"></i>Siamo qui</span>
+      <span><i class="r"></i>Ritorno</span>
+    </div>
+  </section>
+
+  <dl class="stats">
+    <div class="stat t-leaf"><dt>Raccolti</dt><dd id="eur">€ 3.640</dd></div>
+    <div class="stat t-sky"><dt>Donazioni</dt><dd id="count">98</dd></div>
+    <div class="stat t-sand"><dt id="leftLbl">Mancano a Seul</dt><dd id="left">6.739 km</dd></div>
+  </dl>
+
+  <section class="gmg" aria-label="GMG Seul 2027">
+    <img src="logo-gmg-seul-2027.png" alt="Logo GMG Seul 2027" width="150" loading="lazy">
+    <div>
+      <p class="gmg-k">La meta</p>
+      <h2>GMG Seul 2027</h2>
+      <p class="gmg-d">3-8 agosto 2027 · Corea del Sud</p>
+      <p class="gmg-m">«Abbiate coraggio: io ho vinto il mondo!» <span>(Gv 16,33)</span></p>
+    </div>
+  </section>
+
+  <section class="intro" aria-label="Chi siamo">
+    <p>Noi giovani della parrocchia Sacro Cuore ci stiamo preparando per il pellegrinaggio alla <b>GMG di Seul 2027</b>. Per alleggerire il peso del viaggio, per noi e per le nostre famiglie, abbiamo pensato a tante iniziative, perché nessun ragazzo resti a casa e tutti possano vivere questo incontro unico.</p>
+    <p>Questa raccolta fondi è una di queste: un aiuto concreto dalle persone a noi care e da chiunque voglia contribuire, anche in forma anonima, a questa nostra avventura. <b>Ogni euro donato è un chilometro del nostro cammino.</b></p>
+    <p class="firma">I giovani del Sacro Cuore</p>
+    <p class="grazie">Vi ringraziamo di vero cuore. Che il Signore vi doni il centuplo!</p>
+  </section>
+
+  <section class="video" aria-label="Il Papa ci aspetta a Seul">
+    <h2>«Ci vediamo a Seul!»</h2>
+    <p class="vsub">Lisbona, 6 agosto 2023: papa Francesco annuncia ai giovani la GMG di Seul 2027</p>
+    <div class="yt" id="vbox">
+      <video id="vid" src="annuncio-seul.mp4" poster="annuncio-seul.jpg" preload="none" playsinline></video>
+      <button class="play" type="button" id="vplay" aria-label="Guarda il video dell'annuncio"></button>
+    </div>
+    <p class="vcred">Video: GMG Lisboa 2023 · sottotitoli in italiano</p>
+  </section>
+
+<div class="grid">
+    <section class="panel t-leaf" aria-labelledby="donaTitle">
+      <h2 id="donaTitle">Adotta un tratto</h2>
+      <form id="donaForm" novalidate>
+        <div class="chips" role="group" aria-label="Importo">
+          <button type="button" class="chip" data-v="10" aria-pressed="false">€ 10<small>10 km</small></button>
+          <button type="button" class="chip" data-v="25" aria-pressed="true">€ 25<small>25 km</small></button>
+          <button type="button" class="chip" data-v="50" aria-pressed="false">€ 50<small>50 km</small></button>
+          <button type="button" class="chip" data-v="100" aria-pressed="false">€ 100<small>100 km</small></button>
+        </div>
+        <div class="field">
+          <label for="importo">Oppure un importo libero</label>
+          <input id="importo" type="number" min="1" step="1" inputmode="numeric" placeholder="es. 15">
+        </div>
+        <div class="field">
+          <label for="nome">Nome sulla mappa <span class="hint">(facoltativo)</span></label>
+          <input id="nome" type="text" maxlength="40" placeholder="es. Famiglia Rossi">
+          <span class="hint">Quello che scrivi qui comparirà sulla mappa. Se lo lasci vuoto, la donazione resterà anonima.</span>
+        </div>
+        <div class="field">
+          <label for="dedica">Lascia un messaggio ai ragazzi <span class="hint">(facoltativo)</span></label>
+          <textarea id="dedica" maxlength="120" placeholder="I ragazzi leggeranno ogni dedica prima di partire 💛"></textarea>
+        </div>
+        <div class="pay">
+          <button class="btn" id="donaBtn" type="submit" value="PayPal">Dona € 25 con PayPal</button>
+          <div class="pp-sum" id="ppSum" hidden></div>
+          <div class="notice" id="donaNotice" hidden></div>
+          <div id="ppButtons" hidden>
+            <p class="pp-lab"><span class="pp-ic">💛</span> Con il tuo conto <b>PayPal</b></p>
+            <div id="ppPaypal" class="pp-slot"></div>
+            <div class="pp-or" id="ppOr"><span>oppure</span></div>
+            <p class="pp-lab" id="ppCardLab"><span class="pp-ic">💳</span> Con <b>carta di debito, credito o prepagata</b>, anche senza PayPal</p>
+            <div id="ppCard" class="pp-slot"></div>
+            <p class="pp-trust">🔒 Pagamento sicuro gestito da PayPal · i soldi vanno direttamente alla parrocchia</p>
+          </div>
+        </div>
+              </form>
+      <div class="iban">
+        <h3 class="iban-t"><span class="pp-ic">🏦</span> Preferisci il bonifico?</h3>
+        <dl class="iban-dl">
+          <dt>Intestato a</dt><dd>Parrocchia del Sacro Cuore</dd>
+          <dt>Causale</dt><dd>Da Roseto a Seul</dd>
+          <dt>IBAN</dt><dd><code id="ibanTxt">IT33 X070 8677 0200 0000 0019 144</code></dd>
+        </dl>
+        <div class="iban-act">
+          <button class="link-btn" type="button" id="copyIban">Copia IBAN</button>
+          <a class="link-btn mail-btn" id="mailBtn" href="#">Invia la contabile</a>
+        </div>
+        <span class="iban-hint">Dopo il bonifico, invia la contabile in PDF a darosetoaseul@gmail.com: il pulsante apre la mail già pronta, ricordati di allegare il file.</span>
+        <div class="mail-box" id="mailBox" hidden>
+          <p>Se non si è aperto il programma di posta, scegli tu come inviarla:</p>
+          <div class="mail-row">
+            <code id="mailAddr">darosetoaseul@gmail.com</code>
+            <button class="link-btn" type="button" id="copyMail">Copia indirizzo</button>
+            <a class="link-btn" id="gmailBtn" href="#" target="_blank" rel="noopener">Apri in Gmail</a>
+          </div>
+          <p class="mail-note">Ricordati di allegare la contabile in PDF.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel t-sky" aria-labelledby="feedTitle">
+      <h2 id="feedTitle">Le cartoline del cammino</h2>
+      <ul class="feed" id="feed"></ul>
+      <button class="more" type="button" id="moreBtn" aria-expanded="false"></button>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="panel t-clay" aria-labelledby="stopsTitle">
+      <h2 id="stopsTitle">Il passaporto del pellegrino</h2>
+      <ol class="route" id="stops"></ol>
+    </section>
+    <section class="panel t-sand" aria-labelledby="howTitle">
+      <h2 id="howTitle">Come funziona</h2>
+      <ol class="how">
+        <li>Doni con PayPal o con bonifico l'importo che vuoi. I soldi arrivano direttamente alla parrocchia.</li>
+        <li>Entro qualche ora il tuo tratto compare sulla mappa, col tuo nome o come anonimo.</li>
+        <li>Tutto il ricavato alleggerisce la quota del pellegrinaggio per ogni ragazzo.</li>
+      </ol>
+    </section>
+  </div>
+
+  <figure class="ricordo">
+    <img src="lisbona-2023.jpg" alt="Folla di giovani con bandiere alla GMG di Lisbona 2023" loading="lazy" width="1400" height="934">
+    <figcaption><b>Lisbona 2023:</b> un milione e mezzo di giovani da tutto il mondo. Nel 2027 tocca a Seul, e ci saremo anche noi.<span>Foto: Mick Haupt / Unsplash</span></figcaption>
+  </figure>
+
+  <a class="cta" id="cta" href="#donaTitle">Adotta un tratto</a>
+  <footer>Parrocchia Sacro Cuore, Roseto degli Abruzzi · La mappa si aggiorna da sola più volte al giorno</footer>
+</div>
+
+<script>
+var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L609.3,147.9L603.9,167.2L600.1,169.6L585.3,173.8L592,191.8L586.9,194.4L587.5,200.2L582.9,198.7L579.2,195.1L568.2,194L555.8,193.7L553.1,194.9L542.5,190.6L538.3,192.7L537.1,198.7L524.9,195.2L520,196.6L518.3,201L514.1,202.9L504.2,209.9L501,216.9L498.2,217L496.2,212.3L486.7,212L485.2,203.8L481.6,203.8L482.1,193.6L473.2,186.2L460.5,187L451.7,188.5L444.6,179.1L438.5,175.2L427,167.6L425.6,166.7L406.4,173L406.7,210.6L402.9,211.1L397.7,203.3L392.7,200.4L384.2,202.5L380.9,205.9L380.5,203.4L382.4,199.3L380.9,195.7L372.3,192.3L369,183L364.8,180.4L364.6,177L371.8,178L372.1,170.3L378.4,168.6L385,170.2L386.3,159.8L385,153.1L377.5,153.6L371.2,151L362.6,155.7L355.6,158L351.8,156.3L352.6,150.7L347.9,143.3L342.3,143.6L336,136.1L340.3,127.5L338.2,125.2L344.1,112.5L351.7,119.2L352.7,110.7L368,97.8L379.7,97.5L396,105.8L404.9,110.5L412.8,105.6L424.6,105.3L434.1,111.4L436.2,108L446.7,108.5L448.6,102.8L436.5,94.6L443.7,88.7L442.3,85.3L449.4,82.2L444,73.6L447.4,69.3L475.3,64.9L478.9,61.7L497.5,57L504.2,51.6L517.6,54.4L520,67.7L527.7,64.6L537.3,68.9L536.6,75.8L543.8,75.1L562.4,63.1L559.7,67.1L569.2,76.9L585.8,107.7L589.8,101.5L600.1,108.3L610.8,105.3L614.9,107.4L618.4,114.2L623.6,116.4L626.8,121.3L636.4,119.8ZM406.7,210.6L406.4,173L425.6,166.7L427,167.6L438.5,175.2L444.6,179.1L451.7,188.5L460.5,187L473.2,186.2L482.1,193.6L481.6,203.8L485.2,203.8L486.7,212L496.2,212.3L498.2,217L501,216.9L504.2,209.9L514.1,202.9L518.3,201L520.5,202L514.3,208.5L519.8,212.2L525.1,209.8L533.9,215L524.4,222L518.7,221.1L515.6,221.3L514.6,218.6L516.1,214L506.2,216.3L503.8,222.6L500.3,227.9L494.1,227.5L492.1,231.7L497.6,234L499.2,241.1L495,250.6L489.4,248.6L485.3,248.6L485.5,242.8L475.6,238.8L467.8,234.1L462.9,229.6L454.4,222.9L450.8,212.8L448.3,211L440.2,211.5L437.4,209.4L436.6,201.5L426.5,196.1L420.3,202L413.9,205.5L415.1,210.5ZM167.6,400L167.7,396.8L176.3,396.7L176.3,380.8L206.2,380.8L235.1,380.8L264.6,380.8L267,388.7L265.4,390.1L266.4,398.3L266.9,400L167.6,400ZM106.5,400L107,397.1L108.6,393.7L105.5,391L105.4,388.4L102.6,386.4L100.8,373.9L108.3,369.4L137.9,384.9L167.4,400L106.5,400ZM159.4,65.2L145.7,65.4L136.6,64L138.2,58.3L148.5,54.1L156.3,56.4L159.6,58.4L158.8,62ZM1000,55.5L995.8,60.1L1000,60.6L1000,181.9L1000,181.9L998.7,183.5L993.9,189.6L984,195.5L979.3,195.7L974.6,190.7L964.6,198.1L963.5,201.5L963.5,201.5L962.4,199.7L962.4,194.6L966.2,194.3L967.3,182.2L965.3,173.3L971.7,169.5L980.7,171.4L985.7,161L988.3,149.2L991.2,145.1L995.1,135.1L982.8,138.4L976.3,142.8L965,142.8L962,132.3L953.2,124.2L940.3,120.6L937.5,109.1L934.9,101.9L932.1,96.7L927.5,84.5L921,79.9L909.8,76.2L900,76.5L890.7,78.8L884.6,84.9L888.7,87.9L888.8,94.6L884.6,98.4L877.9,111L878,116.1L867.5,123.4L858.5,119.1L849.7,120L845.8,116.1L841.3,114.9L830.4,123L820.6,124.9L813.8,127.8L804.4,125.9L797.5,126L793,120.2L785.7,114.6L778.2,113.1L768.8,114.6L761.8,116.7L751.2,111.8L749.8,103L741,99.9L734.3,98.5L726,93.6L718.2,106L721.3,112.9L714,120.9L703.3,118.1L695.8,117.6L690.9,112.2L683.1,112L676.6,108.4L665.3,113.9L651.1,123.9L643.3,125.9L640.4,126.8L636.4,119.8L626.8,121.3L623.6,116.4L618.4,114.2L614.9,107.4L610.8,105.3L600.1,108.3L589.8,101.5L585.8,107.7L569.2,76.9L559.7,67.1L562.4,63.1L543.8,75.1L536.6,75.8L537.3,68.9L527.7,64.6L520,67.7L517.6,54.4L504.2,51.6L497.5,57L478.9,61.7L475.3,64.9L447.4,69.3L444,73.6L449.4,82.2L442.3,85.3L443.7,88.7L436.5,94.6L448.6,102.8L446.7,108.5L436.2,108L434.1,111.4L424.6,105.3L412.8,105.6L404.9,110.5L396,105.8L379.7,97.5L368,97.8L352.7,110.7L351.7,119.2L344.1,112.5L338.2,125.2L340.3,127.5L336,136.1L342.3,143.6L347.9,143.3L352.6,150.7L351.8,156.3L355.6,158L352.2,164.4L345,166.1L337.6,177L344.4,186.9L343.7,193.8L351.8,205.6L347.3,209.6L346.1,212.1L342.8,211.5L337.7,205.4L335.6,205.1L330.9,202.8L328.6,198.7L321.7,196.5L317.1,198.1L315.9,196.2L305.7,191.4L294.8,189.7L288.5,188L287.6,189.2L278.1,180.5L269.6,176.5L263.2,170.3L268.6,168.6L274.8,159.7L270.6,155.4L281.6,151L281.4,148.6L274.7,150.4L274.9,145.5L278.8,142.4L286,141.6L287.1,137.9L285.5,131.7L288.5,125.7L288.4,122.4L277.4,118.6L273.1,118.8L268.5,113.3L262.8,115.2L253.4,111.1L253.5,108.8L250.9,103.6L244.9,103L244.3,99.3L246.2,96.9L241.4,90.1L233.7,91.2L231.4,90.6L229.6,93.4L226.8,92.9L225,85.1L223.2,81L224.6,79.8L230.6,80.3L233.5,77.5L231.4,74.2L226.4,72L226.8,69.7L223.8,67.4L219.1,59L220.7,55.5L220,49.4L212.7,46.2L208.8,47.8L207.8,44.5L199.9,41.2L197.5,33.2L196.9,26.6L193.3,23.4L196.5,19L194.3,5.8L198,0L1000,0ZM239.1,162.6L241,159.9L246.3,162.3L248.7,162.7L249.7,164.8L250.8,165.1L250.8,166L254.5,168.6L262.1,168L260.6,171.7L252.5,173.6L242.4,179.6L238.2,177.5L239.9,172.6L231.7,169.5L233.1,167.4L240.2,163.9ZM73.8,0L72.3,3.9L70.1,0L73.8,0ZM62.9,0L52.6,11.7L42.7,15L32.4,7.8L31.1,0L62.9,0ZM0,116.4L0.2,116.3L2.4,106.7L8.9,104.3L10,108.5L13.5,108.7L16.9,113.4L22.1,118.9L26,118L32.5,123.2L34.1,124.2L36.3,124L36.3,124L39.8,127L50.5,129L46.7,136.8L45.8,144.7L43.7,146.6L40.4,145.6L40.6,148.3L35.2,154.5L35,159.4L38.6,157.7L41.1,162.4L40.9,165.4L43.1,169.4L40.5,172.6L42.4,180.7L46.4,182L45.6,186.5L38.8,192.3L24.1,189.5L13.3,192.9L12.5,198.9L3.8,200.3L0,198.2L0,116.4ZM55.3,197.4L60.1,193.5L61.4,202.2L58.9,209.9L55.5,207.9L53.8,201.1ZM0,389.3L3.8,391.9L5.6,395.6L10.2,397.9L13.7,399.2L13.7,400L0,400ZM32.3,400L32.5,399.9L54,384.3L79.5,369L91.3,372.5L95.5,376.9L100.8,373.9L100.8,373.9L102.6,386.4L105.4,388.4L105.5,391L108.6,393.7L107,397.1L106.5,400L32.3,400ZM256.1,290.9L254.8,293.7L252.1,292.5L250.5,298.3L252.4,299.3L250.5,300.5L250.1,302.8L253.7,301.6L253.8,305L250.1,318.8L249.4,316.6L245.2,304L247.4,301.1L246.9,300.6L248.9,296.5L250.4,289.8L251.4,287.6L251.6,287.5L254.1,287.5L254.8,286L256.8,285.8L256.9,289.5L255.9,290.8ZM256.8,285.8L254.8,286L254.1,287.5L251.6,287.5L254.3,280.2L258,273.9L258.1,273.6L261.5,274.1L262.7,277.6L258.6,281ZM253.7,301.6L250.1,302.8L250.5,300.5L252.4,299.3L250.5,298.3L252.1,292.5L254.8,293.7L254.8,299.1ZM60.8,311.9L57.6,296.2L53,292.7L53,290.6L46.9,285.3L46.2,278.5L50.8,273.5L52.6,266L51.4,257.2L52.9,252.5L61,248.7L66.2,249.8L66,254.5L72.3,251.1L72.8,252.9L69.1,257.4L69.1,261.7L71.6,264L70.7,271.9L65.8,276.4L67.2,281.3L71,281.5L72.9,285.7L75.7,287.1L75.3,293.9L71.7,296.4L69.4,299.2L64.3,302.6L65.1,306.2L64.4,309.9ZM0,256.1L1.1,255.6L13.8,254L26.1,253.2L29.8,254.6L36.8,250.9L44.8,250.9L47.8,253L52.9,252.5L51.4,257.2L52.6,266L50.8,273.5L46.2,278.5L46.9,285.3L53,290.6L53,292.7L57.6,296.2L60.8,311.9L63.2,319.4L63.6,323.4L62.3,330.3L62.8,334.2L61.9,338.7L62.5,344L59.6,347.4L64,353.5L64.3,357L66.9,361.6L70.4,360.1L76.3,363.9L79.5,369L54,384.3L32.5,399.9L32.3,400L13.7,400L13.7,400L13.7,399.2L10.2,397.9L5.6,395.6L3.8,391.9L0,389.3L0,256.1ZM254.8,293.7L256.1,290.9L264.3,294.4L278.9,284.9L281.9,295.7L280.5,297.1L265.6,301.4L273,310.1L270.6,311.6L269.3,314.5L263.6,315.7L261.9,318.7L258.7,321.4L250.4,320L250.1,318.8L253.8,305L253.7,301.6L254.8,299.1ZM374.1,362.7L375.4,362.3L375.7,364.5L381.5,363.2L387.7,363.4L392.2,363.7L397.3,358.1L402.8,352.9L407.5,347.8L408.9,350.6L409.9,357.1L406.1,357.1L405.5,362.5L406.8,363.6L403.5,365.2L403.4,368.5L401.3,371.9L401.1,375.1L399.6,376.8L377.2,372.8L374.4,364.5ZM368.3,358.5L367.9,352.5L369.9,348.2L371.9,347.3L374.2,349.9L374.3,354.7L372.7,359.5L370.6,360.1ZM347.3,314.7L348.8,318.5L348.1,320.5L350.5,326.9L345.3,327.1L343.4,323L336.8,322.2L342.3,314ZM281.9,295.7L278.9,284.9L295.4,275.6L298.2,264.6L297.5,257.9L301.6,255.6L305.4,249.8L308.6,248.4L317.3,249.6L319.9,252L323.4,250.4L328.2,261.4L333.1,264.2L333.7,269.5L330,272.6L328.2,279.7L333.4,288.2L342.5,293L346.3,299.7L345.1,306L347.5,306L347.6,310.6L351.7,315.1L347.3,314.7L342.3,314L336.8,322.2L323,321.5L302,304.2L290.9,298.1ZM390.4,400L399.5,396.8L404.5,380.8L401.1,375.1L401.1,375.1L401.3,371.9L403.4,368.5L403.5,365.2L406.8,363.6L405.5,362.5L406.1,357.1L409.9,357.1L413.3,362.7L417.4,365.6L422.9,366.7L427.3,368.2L430.6,372.8L432.6,375.5L435.3,376.5L435.3,378.3L432.6,383.1L431.4,385.4L428.3,387.9L425.5,393.4L422.1,392.9L420.6,394.8L419.4,398.9L419.6,400L390.4,400ZM408.9,350.6L407.5,347.8L409.7,344.9L410.6,345.7L409.9,349.1ZM721.1,400L721.4,399.1L726.7,398.7L731,395.3L735.3,393.5L738.5,395.9L738.9,400L721.1,400ZM738.9,400L738.5,395.9L735.3,393.5L736.9,390.5L743.2,385.3L743.9,387.2L747.8,387.4L746.7,378.3L750.6,377.1L754.9,383.4L758.3,390.7L767.4,390.8L770.3,397.7L765.5,399.7L765.4,400L738.9,400ZM686.9,400L687.3,398.9L682.9,397.9L677.6,391.5L677.1,385L679.7,386.2L679.9,380.5L683.6,378.6L682.8,375.2L684.5,372.4L684.7,364L690.6,365.9L693.9,359.1L694.3,355.1L698.4,348.2L698.1,343.5L707.8,337.7L713.1,339.2L712.5,334.1L715.1,332.5L714.5,329.3L718.9,328.7L721.4,333.7L724.6,335.7L724.8,342.1L724.5,348.9L717.5,355.8L716.6,365.5L724.5,364.1L726.2,371.6L730.9,373.2L728.8,379.9L734.3,382.9L737.5,384.4L743,382L743.2,385.3L736.9,390.5L735.3,393.5L735.3,393.5L731,395.3L726.7,398.7L721.4,399.1L721.1,400L686.9,400ZM765.4,400L765.5,399.7L770.3,397.7L767.4,390.8L758.3,390.7L754.9,383.4L750.6,377.1L754.6,375.1L760.5,375.2L767.7,374.2L774.1,369.9L777.7,373L784.5,374.4L783.3,379.1L786.8,382.3L794.3,384.4L784.4,391.2L778.2,398.7L777.8,400L765.4,400ZM963.5,201.5L963.5,201.5L963.5,201.5ZM962.4,199.7L963.5,201.5L960.6,200.9L957.4,204.3L955.2,207.7L955.5,214.8L951.6,217L950.3,218.7L947.5,221.6L942.6,223.2L939.3,225.8L939.1,230L938.2,231L941.2,232.6L945.4,236.8L944.3,239.1L941.2,239.7L935.9,240.2L933,244.4L929.7,244.1L929.2,244.9L925.6,243.2L924.7,244.9L922.5,245.7L922.3,243.9L920.3,243.1L918.3,241.6L920.3,237.4L922.1,236.3L921.4,234.5L923.3,229.3L922.9,227.8L918.5,226.7L915,224.1L921.1,217.9L929.3,212.6L934.4,205.5L937.9,208.7L944.4,209L943.2,203.8L954.7,199.4L957.6,193.8ZM929.2,244.9L929.7,244.1L933,244.4L935.9,240.2L941.2,239.7L944.3,239.1L945.4,236.8L951.8,247.9L953.6,254L953.7,264.6L950.9,269.6L944.2,271.4L938.2,275.1L931.5,275.9L930.7,271L932.1,264.1L928.8,254.5L934.3,253ZM643.3,125.9L651.1,123.9L665.3,113.9L676.6,108.4L683.1,112L690.9,112.2L695.8,117.6L703.3,118.1L714,120.9L721.3,112.9L718.2,106L726,93.6L734.3,98.5L741,99.9L749.8,103L751.2,111.8L761.8,116.7L768.8,114.6L778.2,113.1L785.7,114.6L793,120.2L797.5,126L804.4,125.9L813.8,127.8L820.6,124.9L830.4,123L841.3,114.9L845.8,116.1L849.7,120L858.5,119.1L854.9,127.7L849.6,139L851.6,143.5L855.8,142.1L863.1,143.8L868.9,139.7L874.8,143.3L881.6,151L880.8,154.8L874.9,153.6L864.1,155L858.8,158.1L853.4,165.2L842,169.3L834.6,174.9L827,172.8L822.8,171.8L818.9,178.6L821.2,182.6L822.5,186L817.3,189.5L811.9,194.9L803.2,198.5L792,198.9L780,202.4L771.4,207.7L768.1,204.6L759.1,204.6L748.1,198.5L740.7,197L730.8,198.4L715.5,196.2L707.3,196.4L702.9,190.3L699.5,180.9L694.9,179.7L685.9,173.2L675.9,171.7L667,169.9L664.4,165.3L667.2,152.7L662.1,143.9L651.5,139.7L645.2,133.8ZM532.2,400L532.2,393.4L530.7,386L519.9,390.8L514.7,389.8L505,380.1L508.5,377.2L506.3,374L497.6,367.2L502.5,361.7L518.9,361.7L517.4,354.7L513.3,350.5L512.4,344.1L507.6,340.4L515.8,331.6L524.4,332.3L532.2,323.4L536.8,314.7L544.1,306L544,299.8L550.3,294.8L544.3,290.4L541.7,284.4L539.1,276.5L542.7,272.6L554,274.8L562.3,273.5L569.5,265.9L577.5,276.5L576.7,283.8L579.7,288.4L579.5,292.9L574.1,291.7L576.2,301.4L583.5,306.9L593.8,312.9L589.1,316.8L586.2,324.8L593.4,328L600.5,332.2L610.2,336.9L620.4,337.9L624.7,342.2L630.4,343L639.4,344.9L645.6,344.8L646.4,341.5L645.4,336.2L646,332.6L650.6,330.8L651.2,337.4L651.3,339.1L658.1,342.3L662.8,341L669,341.5L675.1,341.3L675.7,336.1L672.6,333.4L678.6,332.4L685.4,326.1L694,320.7L700.2,322.8L705.5,319.2L709,324.5L706.5,328L714.5,329.3L714.5,329.3L715.1,332.5L712.5,334.1L713.1,339.2L707.8,337.7L698.1,343.5L698.4,348.2L694.3,355.1L693.9,359.1L690.6,365.9L684.7,364L684.5,372.4L682.8,375.2L683.6,378.6L679.9,380.5L676,367.7L673.9,367.7L672.7,372.9L668.6,368.7L670.9,364.1L674.2,363.6L677.7,356.7L673.4,355.3L666.5,355.4L659.4,354.3L658.8,348.5L655.2,348.1L649.3,344.5L646.7,350.2L652,354.5L647.4,357.6L645.7,360.6L650.3,362.8L649.1,367.7L651.6,373.8L652.8,380.4L651.7,383.3L646.7,383.2L637.5,384.9L637.9,390.9L634,395.6L625,400L532.2,400ZM679.9,380.5L679.7,386.2L677.1,385L677.6,391.5L675.5,387.3L675.1,383.2L673.7,379.4L670.5,374.7L663.7,374.4L664.4,377.7L662,382.1L658.9,380.5L657.8,382L655.7,381.1L652.8,380.4L651.6,373.8L649.1,367.7L650.3,362.8L645.7,360.6L647.4,357.6L652,354.5L646.7,350.2L649.3,344.5L655.2,348.1L658.8,348.5L659.4,354.3L666.5,355.4L673.4,355.3L677.7,356.7L674.2,363.6L670.9,364.1L668.6,368.7L672.7,372.9L673.9,367.7L676,367.7ZM672.6,333.4L675.7,336.1L675.1,341.3L669,341.5L662.8,341L658.1,342.3L651.3,339.1L651.2,337.4L656.1,331.2L660.1,329L665.4,331L669.4,331.2ZM646,332.6L645.4,336.2L646.4,341.5L645.6,344.8L639.4,344.9L630.4,343L624.7,342.2L620.4,337.9L610.2,336.9L600.5,332.2L593.4,328L586.2,324.8L589.1,316.8L593.8,312.9L596.9,310.9L602.9,313.5L610.4,319.1L614.6,320.3L617.1,324.4L622.9,326.1L628.9,329.8L637.3,331.8ZM569.5,265.9L562.3,273.5L554,274.8L542.7,272.6L539.1,276.5L541.7,284.4L544.3,290.4L550.3,294.8L544,299.8L544.1,306L536.8,314.7L532.2,323.4L524.4,332.3L515.8,331.6L507.6,340.4L512.4,344.1L513.3,350.5L517.4,354.7L518.9,361.7L502.5,361.7L497.6,367.2L492.1,365.1L489.9,359.2L484.2,353L470.4,354.5L458.4,354.7L447.9,355.8L450.7,346.2L461.4,341.9L460.8,338.1L457.2,336.7L457.1,329.3L449.9,325.6L446.9,320.5L443.3,316L455.7,320.3L463.2,319.1L467.6,320.2L469.1,318.3L474.3,319L484,315.5L484.2,308.1L488.4,303.2L493.9,303.2L494.7,300.8L500.4,299.6L503.2,300.5L506.1,298L505.7,292.7L508.8,287.4L513.6,285.1L510.6,279.2L517.7,279.5L519.8,276.3L519.4,272.8L523.2,269L522.3,264.4L520.5,260.5L524.9,256.5L532.9,254.6L541.4,253.5L545.2,251.8L549.6,250.7L555.1,255.1L557.2,262.2ZM485.3,248.6L489.4,248.6L495,250.6L497.3,251.7L502.7,248.8L505.2,250.6L507.6,246.3L512,246.5L513.2,245.1L514,241.3L517.2,238L521.2,240.1L520.4,243L522.6,243.5L521.9,251.4L524.9,254.4L527.5,252.4L530.8,251.5L535.4,247.3L540.6,248L548.2,248L549.6,250.7L545.2,251.8L541.4,253.5L532.9,254.6L524.9,256.5L520.5,260.5L522.3,264.4L523.2,269L519.4,272.8L519.8,276.3L517.7,279.5L510.6,279.2L513.6,285.1L508.8,287.4L505.7,292.7L506.1,298L503.2,300.5L500.4,299.6L494.7,300.8L493.9,303.2L488.4,303.2L484.2,308.1L484,315.5L474.3,319L469.1,318.3L467.6,320.2L463.2,319.1L455.7,320.3L443.3,316L450,308.2L449.4,302.6L443.8,301.1L443.2,295.5L440.7,288.5L443.9,283.6L440.7,282.3L442.7,275.8L445.7,264.4L453.4,267.9L459,266.7L460.5,262.5L466.4,261.1L470.6,258.3L472.1,250.9L478.3,249.1L479.5,245.8L483,248.3ZM495,250.6L499.2,241.1L497.6,234L492.1,231.7L494.1,227.5L500.3,227.9L503.8,222.6L506.2,216.3L516.1,214L514.6,218.6L515.6,221.3L518.7,221.1L516,224L507.9,222.4L507.2,228L515.2,227.3L524.4,230.4L538.5,228.9L540.4,237.8L542.8,236.8L547.4,239L547.1,242.7L548.2,248L540.6,248L535.4,247.3L530.8,251.5L527.5,252.4L524.9,254.4L521.9,251.4L522.6,243.5L520.4,243L521.2,240.1L517.2,238L514,241.3L513.2,245.1L512,246.5L507.6,246.3L505.2,250.6L502.7,248.8L497.3,251.7ZM518.3,201L520,196.6L524.9,195.2L537.1,198.7L538.3,192.7L542.5,190.6L553.1,194.9L555.8,193.7L568.2,194L579.2,195.1L582.9,198.7L587.5,200.2L586.5,202.5L574.7,207.9L572.1,211.8L562.6,213L559.7,219.3L551.9,217.9L546.7,219.9L539.6,224.5L540.6,226.7L538.5,228.9L524.4,230.4L515.2,227.3L507.2,228L507.9,222.4L516,224L518.7,221.1L524.4,222L533.9,215L525.1,209.8L519.8,212.2L514.3,208.5L520.5,202ZM380.9,205.9L384.2,202.5L392.7,200.4L397.7,203.3L402.9,211.1L406.7,210.6L415.1,210.5L413.9,205.5L420.3,202L426.5,196.1L436.6,201.5L437.4,209.4L440.2,211.5L448.3,211L450.8,212.8L454.4,222.9L462.9,229.6L467.8,234.1L475.6,238.8L485.5,242.8L485.3,248.6L483,248.3L479.5,245.8L478.3,249.1L472.1,250.9L470.6,258.3L466.4,261.1L460.5,262.5L459,266.7L453.4,267.9L445.7,264.4L445.1,256.7L439.6,256.4L431,248.1L425.1,247.1L416.9,242.3L411.6,241.4L408.3,243.2L403.3,242.9L398.1,248.3L391.5,250.1L390.1,243.5L391.2,233.5L385.4,230.3L387.3,223.7L382.4,223.1L384,214.9L391,217.3L397.6,214.1L392.2,208.2L390,202.5L384,205L383.3,212.3ZM351.7,315.1L347.6,310.6L347.5,306L345.1,306L346.3,299.7L342.5,293L333.4,288.2L328.2,279.7L330,272.6L333.7,269.5L333.1,264.2L328.2,261.4L323.4,250.4L319.3,242.9L320.8,239.9L318.5,229L323.6,226.2L324.8,229.9L328.5,234.3L333.6,235.5L336.3,235.3L345.1,228.2L347.9,227.5L350.1,230.3L347.5,235L352.2,240L354,239.6L356.4,246.5L363.4,248.5L368.6,253.1L379.2,254.8L390.8,252.3L391.5,250.1L398.1,248.3L403.3,242.9L408.3,243.2L411.6,241.4L416.9,242.3L425.1,247.1L431,248.1L439.6,256.4L445.1,256.7L445.7,264.4L442.7,275.8L440.7,282.3L443.9,283.6L440.7,288.5L443.2,295.5L443.8,301.1L449.4,302.6L450,308.2L443.3,316L446.9,320.5L449.9,325.6L457.1,329.3L457.2,336.7L460.8,338.1L461.4,341.9L450.7,346.2L447.9,355.8L433.9,353.3L425.8,351.5L417.4,350.4L414.2,340.2L410.6,338.7L404.9,340.2L397.4,344.2L388.3,341.5L380.8,335.1L373.7,332.7L368.7,324.6L363.2,313.2L359.2,314.6L354.4,311.8ZM256.1,290.9L255.9,290.8L256.9,289.5L256.8,285.8L258.6,281L262.7,277.6L261.5,274.1L258.1,273.6L257.4,266.6L259.3,262.9L261.2,260.9L263.2,258.8L263.6,253.7L266.1,255.5L274.3,252.9L278.2,254.6L284.4,254.6L292.9,251.1L296.9,251.3L305.4,249.8L301.6,255.6L297.5,257.9L298.2,264.6L295.4,275.6L278.9,284.9L264.3,294.4ZM336.3,235.3L333.6,235.5L330.6,230L330.6,228.5L327.3,228.5L325.1,226L323.6,226.2L320.7,223.4L315.1,221L315.8,216.2L314.6,212.7L324.9,211.2L326.4,213.8L329.3,215.5L327.8,218L331.8,221.3L329.7,224.4L332.8,227L336.1,228.6ZM124.2,0L123.2,2.5L115.5,5.9L112.6,29.4L108.4,42.1L99.4,40.8L95.2,51.3L86.6,51.9L84.2,39.3L78,23.9L72.3,3.9L72.3,3.9L73.8,0L124.2,0ZM199.9,41.2L207.8,44.5L208.8,47.8L212.7,46.2L220,49.4L220.7,55.5L219.1,59L223.8,67.4L226.8,69.7L226.4,72L231.4,74.2L233.5,77.5L230.6,80.3L224.6,79.8L223.2,81L225,85.1L226.8,92.9L220.4,93.6L218.1,96.3L217.6,102.3L214.6,101.1L207.9,101.7L206,98.9L203.2,101L200.4,99.3L194.6,99L186.2,96.2L178.7,95.2L173,95.5L168.9,98.7L165.3,99.2L165.2,93.8L162.9,88.2L167.3,85.7L167.4,80.8L165.3,76.1L165,70.5L172.2,70.6L180.3,65.8L182,58.6L188.1,54.4L187.4,48.5L191.9,46.3ZM226.8,92.9L229.6,93.4L231.4,90.6L233.7,91.2L241.4,90.1L246.2,96.9L244.3,99.3L244.9,103L250.9,103.6L253.5,108.8L253.4,111.1L262.8,115.2L268.5,113.3L273.1,118.8L277.4,118.6L288.4,122.4L288.5,125.7L285.5,131.7L287.1,137.9L286,141.6L278.8,142.4L274.9,145.5L274.7,150.4L268.7,151.3L263.8,154.8L256.8,155.3L250.4,159.4L250.8,165.1L249.7,164.8L248.7,162.7L246.3,162.3L241,159.9L239.1,162.6L238,161.4L226.5,158.7L226,154.7L219.1,156L216.3,161.9L210.5,169.8L207.2,168L203.7,169.7L200.3,167.8L202.2,166.6L203.5,162.9L205.6,159.5L205,157.6L206.6,156.7L207.3,158.2L211.7,158.5L213.7,157.7L212.3,156.6L212.8,155L210.2,152.3L209.1,147.7L206.4,145.9L207,142.1L203.6,139.2L200.5,138.7L195.1,135.3L190.1,136.4L188.3,138L185.2,138L183.3,140.6L177.8,141.7L175.3,143.4L171.8,140.7L167.1,140.6L162.5,139.4L159.2,141.8L158.7,138.8L154.6,135.8L156.1,131.2L158.1,128.3L159.7,128.9L157.8,123.8L164.6,114.2L168.3,112.8L169,109.5L165.3,99.2L168.9,98.7L173,95.5L178.7,95.2L186.2,96.2L194.6,99L200.4,99.3L203.2,101L206,98.9L207.9,101.7L214.6,101.1L217.6,102.3L218.1,96.3L220.4,93.6ZM165,70.5L165.3,76.1L167.4,80.8L167.3,85.7L162.9,88.2L165.2,93.8L165.3,99.2L169,109.5L168.3,112.8L164.6,114.2L157.8,123.8L159.7,128.9L158.1,128.3L151,123.9L145.7,125.5L142.2,124.3L137.8,126.8L134,122.7L131,124.3L130.5,123.6L127.1,117.9L121.6,117.2L120.9,113.6L115.8,112.3L114.7,115.3L110.6,112.9L111.1,109.6L105.5,108.6L102,104.8L98.9,97.2L99.5,93L97.7,86.5L95,82.1L97,78.8L95.3,72.5L100.4,68.7L112,62.9L121.4,58.5L128.8,60.7L129.4,63.8L136.6,64L145.7,65.4L159.4,65.2L163.2,66.6ZM116.6,139.1L116,143.6L111.9,143.7L113.3,146.1L110.8,153.1L109.4,154.9L102.9,155.2L99.1,157.6L93,156.8L82.3,154L80.7,150.2L73.3,152.1L72.5,154.2L67.9,152.7L64.1,152.4L60.8,150.4L61.9,147.7L61.6,145.7L63.9,145.1L67.6,148.2L68.7,145.3L75.3,145.7L80.6,143.8L84.1,144.1L86.5,146.4L87.2,144.5L86.1,137.2L88.8,135.8L91.4,130.6L96.9,134.3L101.1,129.6L103.8,128.8L109.5,132.2L113,131.7L116.5,133.8L115.8,135.2ZM154.6,135.8L158.7,138.8L159.2,141.8L154.7,144.1L151.2,151.6L146.7,158.9L140.7,160.9L136.1,160.5L130.4,163.3L127.6,164.9L121.4,162.8L115.9,158.2L113.5,156.9L112.1,153.2L110.8,153.1L113.3,146.1L111.9,143.7L116,143.6L116.6,139.1L120.4,141.9L123.1,143.2L129.4,141.8L130,139.6L132.9,139.2L136.6,137.5L137.4,138.2L140.8,136.8L142.6,134.2L145,133.5L153,136.9ZM188.3,138L190.1,136.4L195.1,135.3L200.5,138.7L203.6,139.2L207,142.1L206.4,145.9L209.1,147.7L210.2,152.3L212.8,155L212.3,156.6L213.7,157.7L211.7,158.5L207.3,158.2L206.6,156.7L205,157.6L205.6,159.5L203.5,162.9L202.2,166.6L200.3,167.8L199,162.9L199.8,158.3L199.6,153.6L195.3,147L192.9,142.4L190.6,139.1ZM200.3,167.8L203.7,169.7L207.2,168L210.5,169.8L210.7,172.5L207.1,174.8L204.8,173.8L202.8,186.4L198.4,185.3L193,181.5L184.2,183.9L180.5,186.6L169.6,186L163.9,184.4L161,185.2L158.8,180.9L157.5,179.1L159.2,177.3L157.4,176L155,178.4L150.7,175.3L150.1,171L145.6,168.5L144.7,165.1L140.7,160.9L146.7,158.9L151.2,151.6L154.7,144.1L159.2,141.8L162.5,139.4L167.1,140.6L171.8,140.7L175.3,143.4L177.8,141.7L183.3,140.6L185.2,138L188.3,138L190.6,139.1L192.9,142.4L195.3,147L199.6,153.6L199.8,158.3L199,162.9ZM187.4,48.5L188.1,54.4L182,58.6L180.3,65.8L172.2,70.6L165,70.5L163.2,66.6L159.4,65.2L158.8,62L159.6,58.4L156.3,56.4L148.5,54.1L146.9,43L155.4,38.9L167.9,39.8L175.2,38.4L176.3,41.2L180.2,42.1ZM193.3,23.4L196.9,26.6L197.5,33.2L199.9,41.2L191.9,46.3L187.4,48.5L180.2,42.1L176.3,41.2L175.2,38.4L167.9,39.8L155.4,38.9L146.9,43L147.2,32.9L150.8,24.3L157.9,19.5L163.8,29.9L169.7,29.6L171.2,19L177.5,16.5L180.8,18.2L187.2,23.4ZM198,0L194.3,5.8L196.5,19L193.3,23.4L187.2,23.4L180.8,18.2L177.5,16.5L171.2,19L172,10.7L169.3,12.5L164.6,7.4L164,0L198,0ZM95.3,72.5L97,78.8L95,82.1L97.7,86.5L99.5,93L98.9,97.2L102,104.8L98.7,106.1L96.7,104.7L94.8,107L89.5,109.2L86.7,112.1L81.3,114.7L82.6,118.2L83.4,123L87.2,125.8L91.4,130.6L88.8,135.8L86.1,137.2L87.2,144.5L86.5,146.4L84.1,144.1L80.6,143.8L75.3,145.7L68.7,145.3L67.6,148.2L63.9,145.1L61.6,145.7L53.7,142.4L52.1,144.8L45.8,144.7L46.7,136.8L50.5,129L39.8,127L36.3,124L36.7,118.9L35.2,116.3L36.1,108.4L34.8,95.9L39.3,95.9L41.1,91.4L43,80.1L41.6,75.9L43.1,73.3L49.3,72.6L50.7,75.3L55.7,69.1L54,64.4L53.7,57.1L59.3,58.8L64.1,56.8L64.2,61.8L71.7,64.8L71.6,69.3L79.2,66.9L83.4,63.4L91.8,68.4ZM158.8,180.9L161,185.2L163.9,184.4L169.6,186L180.5,186.6L184.2,183.9L193,181.5L198.4,185.3L202.8,186.4L198.9,190.6L196.2,197.9L198.6,203.6L192.2,202.3L184.6,205.4L184.5,210.4L177.8,211.3L172.5,207.9L166.6,210.6L161,210.3L160.5,203.7L156.8,200.5L158,199.1L157.2,197.9L158.5,194.6L161.3,191.5L157.7,187L157,183.3ZM185.9,267.6L184.9,270.3L174.2,271.1L174.3,269.6L165.2,267.8L166.6,263.9L170.7,267L176.5,266.5L182,267.1L181.8,268.7ZM161,210.3L166.6,210.6L172.5,207.9L177.8,211.3L184.5,210.4L184.6,205.4L188.2,208.1L185.9,214.3L184.1,215.4L179.6,215.1L175.7,214.2L166.7,216.7L171.9,222.2L168.1,223.8L164,223.8L160,218.8L158.6,220.9L160.3,226.7L164,231.3L161.2,233.3L165.4,237.8L169,240.5L169.1,245.8L162.2,243.3L164.4,248.1L159.7,249.1L162.5,257.3L157.6,257.4L151.5,253.4L148.7,245.9L147.4,239.7L144.5,235.3L140.7,229.8L140.2,227.1L143.7,222.4L144.1,219.2L146.5,217.8L146.7,215.2L151.5,214.3L154.4,212.2L158.4,212.4L159.6,210.6ZM323.4,250.4L319.9,252L317.3,249.6L308.6,248.4L305.4,249.8L296.9,251.3L292.9,251.1L284.4,254.6L278.2,254.6L274.3,252.9L266.1,255.5L263.6,253.7L263.2,258.8L261.2,260.9L259.3,262.9L256.5,258.7L259.3,255.2L254.8,256L248.6,253.9L243.4,259.2L232.2,260.2L226.1,255.3L218.1,255L216.4,258.8L211.2,259.9L204.1,255L195.9,255.1L191.5,245.9L186.1,240.6L189.7,233.2L185,228.6L193.2,219.3L204.7,219L207.8,211.5L222,212.8L231,206.3L239.6,203.5L251.9,203.3L264.9,210.3L275.6,214.2L284.3,212.6L290.7,213.5L299.5,208.3L307.4,207.9L314.6,212.7L315.8,216.2L315.1,221L320.7,223.4L323.6,226.2L318.5,229L320.8,239.9L319.3,242.9ZM184.6,205.4L192.2,202.3L198.6,203.6L199.5,207.5L206,210.7L204.6,213.1L195.8,213.6L192.6,216.7L186.4,222L184.1,217.4L184.1,215.4L185.9,214.3L188.2,208.1ZM146.7,215.2L146.5,217.8L144.1,219.2L143.7,222.4L140.2,227.1L138.9,226.4L138.8,224.3L134.6,221L134,216.3L134.6,209.6L135.6,206.5L134.4,204.9L133.9,201.7L137.1,196.8L137.6,198.7L139.6,197.8L141.2,200.5L143,201.5L143.5,205.1L142.5,208.5L143.6,212.8ZM113.5,156.9L115.9,158.2L121.4,162.8L127.6,164.9L130.4,163.3L132.2,167.4L134.5,170.4L131.7,174.4L128.3,172.1L123.2,172.2L116.8,170.4L113.3,170.7L111.7,172.9L109,170.4L107.4,174.8L111.1,179.7L112.7,182.9L116.1,186.8L118.9,189L121.8,193.3L128.4,197.2L127.5,198.9L120.5,195.1L116.2,191.5L109.4,188.4L103.2,180.8L104.7,180L101.3,175.7L101.1,172.1L96.3,170.4L94.1,175L91.9,171.5L92,167.8L92.3,167.6L97.5,168L98.9,166.2L101.4,167.9L104.3,168.1L104.3,165.2L106.9,164.1L107.6,159.7ZM61.6,145.7L61.9,147.7L60.8,150.4L64.1,152.4L67.9,152.7L67.4,157.1L64.1,158.9L58.6,157.6L57,161.9L53.4,162.3L52.1,160.5L48,164.2L44.4,164.7L41.1,162.4L38.6,157.7L35,159.4L35.2,154.5L40.6,148.3L40.4,145.6L43.7,146.6L45.8,144.7L52.1,144.8L53.7,142.4ZM35.2,116.3L36.7,118.9L36.3,124L34.1,124.2L32.5,123.2L33.3,116.7ZM36.1,108.4L35.2,116.3L33.3,116.7L32.5,123.2L26,118L22.1,118.9L16.9,113.4L13.5,108.7L10,108.5L8.9,104.3L14.9,102L20.4,102.9L27.2,100.4L32,105.6ZM41.6,75.9L43,80.1L41.1,91.4L39.3,95.9L34.8,95.9L36.1,108.4L32,105.6L27.2,100.4L20.4,102.9L14.9,102L18.7,98.7L25.3,80.8L35.4,75.5ZM0,198.2L3.8,200.3L12.5,198.9L12.9,204.8L5.8,211.4L0,212.7L0,198.2ZM800.4,400L802.3,398.2L810.4,396L814.7,396.2L816.3,399.2L815.6,400L800.4,400ZM587.5,200.2L586.9,194.4L592,191.8L585.3,173.8L600.1,169.6L603.9,167.2L609.3,147.9L624,151.5L628.2,146.5L628.5,135.4L634.7,134.3L640.4,126.8L643.3,125.9L645.2,133.8L651.5,139.7L662.1,143.9L667.2,152.7L664.4,165.3L667,169.9L675.9,171.7L685.9,173.2L694.9,179.7L699.5,180.9L702.9,190.3L707.3,196.4L715.5,196.2L730.8,198.4L740.7,197L748.1,198.5L759.1,204.6L768.1,204.6L771.4,207.7L780,202.4L792,198.9L803.2,198.5L811.9,194.9L817.3,189.5L822.5,186L821.2,182.6L818.9,178.6L822.8,171.8L827,172.8L834.6,174.9L842,169.3L853.4,165.2L858.8,158.1L864.1,155L874.9,153.6L880.8,154.8L881.6,151L874.8,143.3L868.9,139.7L863.1,143.8L855.8,142.1L851.6,143.5L849.6,139L854.9,127.7L858.5,119.1L867.5,123.4L878,116.1L877.9,111L884.6,98.4L888.8,94.6L888.7,87.9L884.6,84.9L890.7,78.8L900,76.5L909.8,76.2L921,79.9L927.5,84.5L932.1,96.7L934.9,101.9L937.5,109.1L940.3,120.6L953.2,124.2L962,132.3L965,142.8L976.3,142.8L982.8,138.4L995.1,135.1L991.2,145.1L988.3,149.2L985.7,161L980.7,171.4L971.7,169.5L965.3,173.3L967.3,182.2L966.2,194.3L962.4,194.6L962.4,199.7L957.6,193.8L954.7,199.4L943.2,203.8L944.4,209L937.9,208.7L934.4,205.5L929.3,212.6L921.1,217.9L915,224.1L904.6,226.9L899.1,231.4L891.1,234.1L895.1,229.6L893.5,225.9L899.4,219.3L895.5,214.2L889,217.6L880.6,224.4L876,230.7L868.7,231.1L864.9,235.6L868.8,242L874.9,243.6L875.2,247.8L881,250.5L889.4,243.8L896,247.5L900.8,247.7L902,252.6L891.5,255.2L888,260.2L880.8,264.8L876.9,271.2L885,276.2L887.9,285L892.4,293.1L897.5,299.8L897.3,306.3L892.7,308.7L894.4,313.3L898.8,316L897.7,322.9L895.8,329.6L891.6,330.4L886.2,339.5L880.2,350.4L873.2,360.2L863,367.7L852.7,374.5L844.3,375.5L839.7,379L837.2,376.4L833,380.4L822.6,384.4L814.7,385.6L812.1,394.1L808,394.5L806.1,388.8L807.8,385.7L797.8,383.1L794.3,384.4L786.8,382.3L783.3,379.1L784.5,374.4L777.7,373L774.1,369.9L767.7,374.2L760.5,375.2L754.6,375.1L750.6,377.1L746.7,378.3L747.8,387.4L743.9,387.2L743.2,385.3L743,382L737.5,384.4L734.3,382.9L728.8,379.9L730.9,373.2L726.2,371.6L724.5,364.1L716.6,365.5L717.5,355.8L724.5,348.9L724.8,342.1L724.6,335.7L721.4,333.7L718.9,328.7L714.5,329.3L706.5,328L709,324.5L705.5,319.2L700.2,322.8L694,320.7L685.4,326.1L678.6,332.4L672.6,333.4L669.4,331.2L665.4,331L660.1,329L656.1,331.2L651.2,337.4L650.6,330.8L646,332.6L637.3,331.8L628.9,329.8L622.9,326.1L617.1,324.4L614.6,320.3L610.4,319.1L602.9,313.5L596.9,310.9L593.8,312.9L583.5,306.9L576.2,301.4L574.1,291.7L579.5,292.9L579.7,288.4L576.7,283.8L577.5,276.5L569.5,265.9L557.2,262.2L555.1,255.1L549.6,250.7L548.2,248L547.1,242.7L547.4,239L542.8,236.8L540.4,237.8L538.5,228.9L540.6,226.7L539.6,224.5L546.7,219.9L551.9,217.9L559.7,219.3L562.6,213L572.1,211.8L574.7,207.9L586.5,202.5ZM896.5,361.4L892,374.5L888.8,381.1L884.9,374.3L884,368.3L888.4,360.3L894.4,354L897.8,356.5ZM67.9,152.7L72.5,154.2L73.3,152.1L80.7,150.2L82.3,154L93,156.8L92.2,162.1L94,166.7L88,165.1L82,168.9L82.4,174.1L81.5,177.1L83.9,182.4L90.9,187.6L94.7,196L102.9,204.2L108.7,204.1L110.6,206.3L108.5,208.3L115.1,211.9L120.6,214.9L127,220L127.8,221.8L126.4,225.3L122.2,220.7L115.8,219.1L112.7,225.4L118,229L117.1,234L114,234.6L110.1,242.7L106.9,243.4L107,240.6L108.5,235.4L110.1,233.4L107.2,227.8L104.9,223L101.9,221.7L99.7,217.5L94.9,215.7L91.6,211.8L86.1,211.1L80.3,206.7L73.5,200.1L68.4,194.3L66.1,184.2L62.4,183L56.4,179.6L53,181L48.7,185.8L45.6,186.5L46.4,182L42.4,180.7L40.5,172.6L43.1,169.4L40.9,165.4L41.1,162.4L44.4,164.7L48,164.2L52.1,160.5L53.4,162.3L57,161.9L58.6,157.6L64.1,158.9L67.4,157.1ZM100.1,241.2L105.7,240.4L103.1,247.8L104.2,250.7L102.6,255.5L96.9,252L93.1,251L82.8,246.2L83.8,241.4L92.5,242.2ZM55.1,214.6L58.8,211.6L63.2,218.6L62.2,231.4L58.8,230.8L55.8,234L53,231.4L52.7,219.7L51,214.1ZM64.1,56.8L59.3,58.8L53.7,57.1L50.7,49.8L50.4,36.2L51.7,32.5L53.8,28.5L60.4,27.6L63,23.8L69,19.9L68.7,27L66.5,31.4L67.4,35.3L71.4,37.3L69.6,42.3L67.4,40.9L62,50.4ZM82.3,42L84.7,48.6L80.2,59.2L72.4,51.8L71.4,46.3ZM0,84.4L2.8,85.1L1.8,92.9L0,94.6L0,84.4ZM0,100.5L1,102.6L0,103.6L0,100.5ZM335.6,205.1L337.7,205.4L342.8,211.5L346.1,212.1L347.3,209.6L351.8,205.6L355.7,210.9L359.5,217.8L363,218.3L365.2,220.9L359.1,221.7L357.8,229.2L356.5,232.6L353.8,234.8L354,239.6L352.2,240L347.5,235L350.1,230.3L347.9,227.5L345.1,228.2L336.3,235.3L336.1,228.6L332.8,227L329.7,224.4L331.8,221.3L327.8,218L329.3,215.5L326.4,213.8L324.9,211.2L326.7,209.6L332.3,212.4L336.3,213L337.3,211.8L333.7,206.5ZM333.6,235.5L328.5,234.3L324.8,229.9L323.6,226.2L325.1,226L327.3,228.5L330.6,228.5L330.6,230ZM287.6,189.2L288.5,188L294.8,189.7L305.7,191.4L315.9,196.2L317.1,198.1L321.7,196.5L328.6,198.7L330.9,202.8L335.6,205.1L333.7,206.5L337.3,211.8L336.3,213L332.3,212.4L326.7,209.6L324.9,211.2L314.6,212.7L307.4,207.9L299.5,208.3L300.6,204.1L298.7,197.2L294.4,193.5L290.3,192.3ZM93,156.8L99.1,157.6L102.9,155.2L109.4,154.9L110.8,153.1L112.1,153.2L113.5,156.9L107.6,159.7L106.9,164.1L104.3,165.2L104.3,168.1L101.4,167.9L98.9,166.2L97.5,168L92.3,167.6L94,166.7L92.2,162.1ZM158.1,128.3L156.1,131.2L154.6,135.8L153,136.9L145,133.5L142.6,134.2L140.8,136.8L137.4,138.2L136.6,137.5L132.9,139.2L130,139.6L129.4,141.8L123.1,143.2L120.4,141.9L116.6,139.1L115.8,135.2L116.5,133.8L117.5,131.3L120.8,131.5L123.3,130.3L123.5,129.3L125,128.7L125.5,126.2L127.2,125.7L128.3,123.6L130.5,123.6L131,124.3L134,122.7L137.8,126.8L142.2,124.3L145.7,125.5L151,123.9ZM102,104.8L105.5,108.6L111.1,109.6L110.6,112.9L114.7,115.3L115.8,112.3L120.9,113.6L121.6,117.2L127.1,117.9L130.5,123.6L128.3,123.6L127.2,125.7L125.5,126.2L125,128.7L123.5,129.3L123.3,130.3L120.8,131.5L117.5,131.3L116.5,133.8L113,131.7L109.5,132.2L103.8,128.8L101.1,129.6L96.9,134.3L91.4,130.6L87.2,125.8L83.4,123L82.6,118.2L81.3,114.7L86.7,112.1L89.5,109.2L94.8,107L96.7,104.7L98.7,106.1ZM1000,283.7L995.8,280.8L995.5,274L982.5,276L973.7,280.3L965,280.4L972.6,287L967.6,302L962.8,305.6L959.2,302.2L961,294.3L956.3,291.8L953.3,285.7L960.3,282.9L964.2,277.3L971.7,272.6L977.1,266.4L992,263.7L999.9,265.6L1000,265.4L1000,283.7ZM975.3,284.2L979.4,278.9L983.7,279.9L986.7,276.1L992.2,278.1L993.1,281.1L989,286.5L985.9,283.7L982.1,285.7L980.1,290.9L975.3,288.4ZM294.1,400L289.7,395.4L286.4,394.1L281.5,386.5L280.6,380.9L281,376.2L276.7,367.2L273.2,364L269.2,362.3L266.7,357.6L267.1,355.8L265.1,351.5L262.9,349.7L260,343.5L255.4,336.8L251.7,331L247.9,331L249.1,326.4L249.4,323.4L250.4,320L250.4,320L258.7,321.4L261.9,318.7L263.6,315.7L269.3,314.5L270.6,311.6L273,310.1L265.6,301.4L280.5,297.1L281.9,295.7L290.9,298.1L302,304.2L323,321.5L336.8,322.2L343.4,323L345.3,327.1L350.5,326.9L353.5,334.1L357.1,336.1L358.4,339L363.5,342.5L363.9,345.9L363.2,348.7L364.1,351.5L366.3,353.8L367.2,356.5L368.3,358.5L370.6,360.1L372.7,359.5L374.1,362.7L374.4,364.5L377.2,372.8L399.6,376.8L401.1,375.1L404.5,380.8L399.5,396.8L390.4,400L294.1,400ZM233.8,269.1L234.3,269L235.4,266.8L240.8,267L247.5,264.2L242.5,268.1L243.1,269.8L242.3,269.5L240.8,270.2L239.7,270L239.3,270.4L239.2,269.4L238.7,268.9L237.2,268.8L235.2,269.6ZM233.8,269.1L235.2,269.6L237.2,268.8L238.7,268.9L239.2,269.4L239.3,270.4L239.7,270L240.8,270.2L242.3,269.5L243.1,269.8L243.3,270.6L235.7,274.3L232,273.1L230.3,269.4ZM264.6,380.8L235.1,380.8L206.2,380.8L176.3,380.8L176.3,350.9L176.3,321L174.1,314.1L176,308.8L174.8,305.1L177.5,300.9L187.4,300.8L194.6,303.1L201.9,305.7L205.4,307L211.1,304.2L214.2,301.7L220.8,301L226.1,302.1L228.1,306.4L229.8,303.6L235.8,305.7L241.6,306.2L245.2,304L249.4,316.6L250.1,318.8L248,322.2L246.4,328.6L244.4,333L242.7,334.5L240.2,331.8L236.8,328L231.5,315.8L230.7,316.6L233.8,325.6L238.4,334.1L244,347.1L246.8,351.5L249.2,356.2L255.9,365.3L254.4,366.7L254.6,371.9L263.3,379.2ZM167.4,400L137.9,384.9L108.3,369.4L100.8,373.9L95.5,376.9L91.3,372.5L79.5,369L76.3,363.9L70.4,360.1L66.9,361.6L64.3,357L64,353.5L59.6,347.4L62.5,344L61.9,338.7L62.8,334.2L62.3,330.3L63.6,323.4L63.2,319.4L60.8,311.9L64.4,309.9L65.1,306.2L64.3,302.6L69.4,299.2L71.7,296.4L75.3,293.9L75.7,287.1L84.5,290.2L87.6,289.4L93.8,290.9L103.7,294.8L107.2,302.6L113.9,304.3L124.3,307.9L132.3,312.2L135.9,310L139.5,306L137.7,299.3L140.1,295L145.4,290.9L150.6,289.7L160.6,291.5L163.2,295.5L165.9,295.5L168.3,297L175.7,298L177.5,300.9L174.8,305.1L176,308.8L174.1,314.1L176.3,321L176.3,350.9L176.3,380.8L176.3,380.8L176.3,396.7L167.7,396.8L167.6,400L167.4,400ZM128.4,197.2L121.8,193.3L118.9,189L116.1,186.8L112.7,182.9L111.1,179.7L107.4,174.8L109,170.4L111.7,172.9L113.3,170.7L116.8,170.4L123.2,172.2L128.3,172.1L131.7,174.4L134.4,174.4L132.5,179L136.1,182.9L135,187.8L133.3,188.3L131.9,189.2L129.5,191.6ZM156.8,200.5L160.5,203.7L161,210.3L159.6,210.6L158.4,212.4L154.4,212.2L151.5,214.3L146.7,215.2L143.6,212.8L142.5,208.5L143.5,205.1L144.4,205.2L144.7,203.2L149.1,201.6L150.8,201.2L153.3,200.7ZM130.4,163.3L136.1,160.5L140.7,160.9L144.7,165.1L145.6,168.5L150.1,171L150.7,175.3L155,178.4L157.4,176L159.2,177.3L157.5,179.1L158.8,180.9L157,183.3L157.7,187L161.3,191.5L158.5,194.6L157.2,197.9L158,199.1L156.8,200.5L153.3,200.7L150.8,201.2L150.6,200.5L151.4,199.3L152.3,196.8L151.2,196.9L149.8,195L148.6,194.5L147.6,192.9L146.2,192.3L145.1,190.8L143.8,191.4L142.8,194.8L141,195.5L141.6,194.6L138.7,192.5L136.3,191.4L135.2,190L133.3,188.3L135,187.8L136.1,182.9L132.5,179L134.4,174.4L131.7,174.4L134.5,170.4L132.2,167.4ZM139.6,197.8L137.6,198.7L137.1,196.8L133.9,201.7L134.4,204.9L132.8,204.2L130.7,200.9L127.5,198.9L128.4,197.2L129.5,191.6L131.9,189.2L133.3,188.3L135.2,190L136.3,191.4L138.7,192.5L141.6,194.6L141,195.5ZM143.5,205.1L143,201.5L141.2,200.5L139.6,197.8L141,195.5L142.8,194.8L143.8,191.4L145.1,190.8L146.2,192.3L147.6,192.9L148.6,194.5L149.8,195L151.2,196.9L152.3,196.8L151.4,199.3L150.6,200.5L150.8,201.2L149.1,201.6L144.7,203.2L144.4,205.2Z","bord":"M355.6,158L351.8,156.3L352.6,150.7L347.9,143.3L342.3,143.6L336,136.1L340.3,127.5L338.2,125.2L344.1,112.5L351.7,119.2L352.7,110.7L368,97.8L379.7,97.5L396,105.8L404.9,110.5L412.8,105.6L424.6,105.3L434.1,111.4L436.2,108L446.7,108.5L448.6,102.8L436.5,94.6L443.7,88.7L442.3,85.3L449.4,82.2L444,73.6L447.4,69.3L475.3,64.9L478.9,61.7L497.5,57L504.2,51.6L517.6,54.4L520,67.7L527.7,64.6L537.3,68.9L536.6,75.8L543.8,75.1L562.4,63.1L559.7,67.1L569.2,76.9L585.8,107.7L589.8,101.5L600.1,108.3L610.8,105.3L614.9,107.4L618.4,114.2L623.6,116.4L626.8,121.3L636.4,119.8L640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L609.3,147.9L603.9,167.2L600.1,169.6L585.3,173.8L592,191.8L586.9,194.4L587.5,200.2L582.9,198.7L579.2,195.1L568.2,194L555.8,193.7L553.1,194.9L542.5,190.6L538.3,192.7L537.1,198.7L524.9,195.2L520,196.6L518.3,201L514.1,202.9L504.2,209.9L501,216.9L498.2,217L496.2,212.3L486.7,212L485.2,203.8L481.6,203.8L482.1,193.6L473.2,186.2L460.5,187L451.7,188.5L444.6,179.1L438.5,175.2L427,167.6L425.6,166.7L406.4,173L406.7,210.6L402.9,211.1L397.7,203.3L392.7,200.4L384.2,202.5L380.9,205.9M518.3,201L520.5,202L514.3,208.5L519.8,212.2L525.1,209.8L533.9,215L524.4,222L518.7,221.1L515.6,221.3L514.6,218.6L516.1,214L506.2,216.3L503.8,222.6L500.3,227.9L494.1,227.5L492.1,231.7L497.6,234L499.2,241.1L495,250.6L489.4,248.6L485.3,248.6L485.5,242.8L475.6,238.8L467.8,234.1L462.9,229.6L454.4,222.9L450.8,212.8L448.3,211L440.2,211.5L437.4,209.4L436.6,201.5L426.5,196.1L420.3,202L413.9,205.5L415.1,210.5L406.7,210.6M167.6,400L167.7,396.8L176.3,396.7L176.3,380.8L206.2,380.8L235.1,380.8L264.6,380.8M106.5,400L107,397.1L108.6,393.7L105.5,391L105.4,388.4L102.6,386.4L100.8,373.9L108.3,369.4L137.9,384.9L167.4,400M148.5,54.1L156.3,56.4L159.6,58.4L158.8,62L159.4,65.2L145.7,65.4L136.6,64M963.5,201.5L962.4,199.7L962.4,194.6L966.2,194.3L967.3,182.2L965.3,173.3L971.7,169.5L980.7,171.4L985.7,161L988.3,149.2L991.2,145.1L995.1,135.1L982.8,138.4L976.3,142.8L965,142.8L962,132.3L953.2,124.2L940.3,120.6L937.5,109.1L934.9,101.9L932.1,96.7L927.5,84.5L921,79.9L909.8,76.2L900,76.5L890.7,78.8L884.6,84.9L888.7,87.9L888.8,94.6L884.6,98.4L877.9,111L878,116.1L867.5,123.4L858.5,119.1L849.7,120L845.8,116.1L841.3,114.9L830.4,123L820.6,124.9L813.8,127.8L804.4,125.9L797.5,126L793,120.2L785.7,114.6L778.2,113.1L768.8,114.6L761.8,116.7L751.2,111.8L749.8,103L741,99.9L734.3,98.5L726,93.6L718.2,106L721.3,112.9L714,120.9L703.3,118.1L695.8,117.6L690.9,112.2L683.1,112L676.6,108.4L665.3,113.9L651.1,123.9L643.3,125.9L640.4,126.8M351.8,205.6L347.3,209.6L346.1,212.1L342.8,211.5L337.7,205.4L335.6,205.1L330.9,202.8L328.6,198.7L321.7,196.5L317.1,198.1L315.9,196.2L305.7,191.4L294.8,189.7L288.5,188L287.6,189.2M274.7,150.4L274.9,145.5L278.8,142.4L286,141.6L287.1,137.9L285.5,131.7L288.5,125.7L288.4,122.4L277.4,118.6L273.1,118.8L268.5,113.3L262.8,115.2L253.4,111.1L253.5,108.8L250.9,103.6L244.9,103L244.3,99.3L246.2,96.9L241.4,90.1L233.7,91.2L231.4,90.6L229.6,93.4L226.8,92.9L225,85.1L223.2,81L224.6,79.8L230.6,80.3L233.5,77.5L231.4,74.2L226.4,72L226.8,69.7L223.8,67.4L219.1,59L220.7,55.5L220,49.4L212.7,46.2L208.8,47.8L207.8,44.5L199.9,41.2L197.5,33.2L196.9,26.6L193.3,23.4L196.5,19L194.3,5.8L198,0M239.1,162.6L241,159.9L246.3,162.3L248.7,162.7L249.7,164.8L250.8,165.1M73.8,0L72.3,3.9M8.9,104.3L10,108.5L13.5,108.7L16.9,113.4L22.1,118.9L26,118L32.5,123.2L34.1,124.2L36.3,124L39.8,127L50.5,129L46.7,136.8L45.8,144.7L43.7,146.6L40.4,145.6L40.6,148.3L35.2,154.5L35,159.4L38.6,157.7L41.1,162.4L40.9,165.4L43.1,169.4L40.5,172.6L42.4,180.7L46.4,182L45.6,186.5M12.5,198.9L3.8,200.3L0,198.2M0,389.3L3.8,391.9L5.6,395.6L10.2,397.9L13.7,399.2L13.7,400M32.3,400L32.5,399.9L54,384.3L79.5,369L91.3,372.5L95.5,376.9L100.8,373.9M251.6,287.5L254.1,287.5L254.8,286L256.8,285.8L256.9,289.5L255.9,290.8L256.1,290.9L254.8,293.7L252.1,292.5L250.5,298.3L252.4,299.3L250.5,300.5L250.1,302.8L253.7,301.6L253.8,305L250.1,318.8L249.4,316.6L245.2,304M258.1,273.6L261.5,274.1L262.7,277.6L258.6,281L256.8,285.8M254.8,293.7L254.8,299.1L253.7,301.6M75.7,287.1L75.3,293.9L71.7,296.4L69.4,299.2L64.3,302.6L65.1,306.2L64.4,309.9L60.8,311.9L57.6,296.2L53,292.7L53,290.6L46.9,285.3L46.2,278.5L50.8,273.5L52.6,266L51.4,257.2L52.9,252.5M60.8,311.9L63.2,319.4L63.6,323.4L62.3,330.3L62.8,334.2L61.9,338.7L62.5,344L59.6,347.4L64,353.5L64.3,357L66.9,361.6L70.4,360.1L76.3,363.9L79.5,369M256.1,290.9L264.3,294.4L278.9,284.9L281.9,295.7L280.5,297.1L265.6,301.4L273,310.1L270.6,311.6L269.3,314.5L263.6,315.7L261.9,318.7L258.7,321.4L250.4,320M407.5,347.8L408.9,350.6M409.9,357.1L406.1,357.1L405.5,362.5L406.8,363.6L403.5,365.2L403.4,368.5L401.3,371.9L401.1,375.1L399.6,376.8L377.2,372.8L374.4,364.5L374.1,362.7M372.7,359.5L370.6,360.1L368.3,358.5M350.5,326.9L345.3,327.1L343.4,323L336.8,322.2L342.3,314L347.3,314.7M278.9,284.9L295.4,275.6L298.2,264.6L297.5,257.9L301.6,255.6L305.4,249.8L308.6,248.4L317.3,249.6L319.9,252L323.4,250.4L328.2,261.4L333.1,264.2L333.7,269.5L330,272.6L328.2,279.7L333.4,288.2L342.5,293L346.3,299.7L345.1,306L347.5,306L347.6,310.6L351.7,315.1M336.8,322.2L323,321.5L302,304.2L290.9,298.1L281.9,295.7M390.4,400L399.5,396.8L404.5,380.8L401.1,375.1M721.1,400L721.4,399.1L726.7,398.7L731,395.3L735.3,393.5L738.5,395.9L738.9,400M735.3,393.5L736.9,390.5L743.2,385.3L743.9,387.2L747.8,387.4L746.7,378.3L750.6,377.1L754.9,383.4L758.3,390.7L767.4,390.8L770.3,397.7L765.5,399.7L765.4,400M677.6,391.5L677.1,385L679.7,386.2L679.9,380.5L683.6,378.6L682.8,375.2L684.5,372.4L684.7,364L690.6,365.9L693.9,359.1L694.3,355.1L698.4,348.2L698.1,343.5L707.8,337.7L713.1,339.2L712.5,334.1L715.1,332.5L714.5,329.3L718.9,328.7L721.4,333.7L724.6,335.7L724.8,342.1L724.5,348.9L717.5,355.8L716.6,365.5L724.5,364.1L726.2,371.6L730.9,373.2L728.8,379.9L734.3,382.9L737.5,384.4L743,382L743.2,385.3M750.6,377.1L754.6,375.1L760.5,375.2L767.7,374.2L774.1,369.9L777.7,373L784.5,374.4L783.3,379.1L786.8,382.3L794.3,384.4M945.4,236.8L944.3,239.1L941.2,239.7L935.9,240.2L933,244.4L929.7,244.1L929.2,244.9M915,224.1L921.1,217.9L929.3,212.6L934.4,205.5L937.9,208.7L944.4,209L943.2,203.8L954.7,199.4L957.6,193.8L962.4,199.7M858.5,119.1L854.9,127.7L849.6,139L851.6,143.5L855.8,142.1L863.1,143.8L868.9,139.7L874.8,143.3L881.6,151L880.8,154.8L874.9,153.6L864.1,155L858.8,158.1L853.4,165.2L842,169.3L834.6,174.9L827,172.8L822.8,171.8L818.9,178.6L821.2,182.6L822.5,186L817.3,189.5L811.9,194.9L803.2,198.5L792,198.9L780,202.4L771.4,207.7L768.1,204.6L759.1,204.6L748.1,198.5L740.7,197L730.8,198.4L715.5,196.2L707.3,196.4L702.9,190.3L699.5,180.9L694.9,179.7L685.9,173.2L675.9,171.7L667,169.9L664.4,165.3L667.2,152.7L662.1,143.9L651.5,139.7L645.2,133.8L643.3,125.9M679.9,380.5L676,367.7L673.9,367.7L672.7,372.9L668.6,368.7L670.9,364.1L674.2,363.6L677.7,356.7L673.4,355.3L666.5,355.4L659.4,354.3L658.8,348.5L655.2,348.1L649.3,344.5L646.7,350.2L652,354.5L647.4,357.6L645.7,360.6L650.3,362.8L649.1,367.7L651.6,373.8L652.8,380.4M497.6,367.2L502.5,361.7L518.9,361.7L517.4,354.7L513.3,350.5L512.4,344.1L507.6,340.4L515.8,331.6L524.4,332.3L532.2,323.4L536.8,314.7L544.1,306L544,299.8L550.3,294.8L544.3,290.4L541.7,284.4L539.1,276.5L542.7,272.6L554,274.8L562.3,273.5L569.5,265.9L577.5,276.5L576.7,283.8L579.7,288.4L579.5,292.9L574.1,291.7L576.2,301.4L583.5,306.9L593.8,312.9L589.1,316.8L586.2,324.8L593.4,328L600.5,332.2L610.2,336.9L620.4,337.9L624.7,342.2L630.4,343L639.4,344.9L645.6,344.8L646.4,341.5L645.4,336.2L646,332.6L650.6,330.8L651.2,337.4L651.3,339.1L658.1,342.3L662.8,341L669,341.5L675.1,341.3L675.7,336.1L672.6,333.4L678.6,332.4L685.4,326.1L694,320.7L700.2,322.8L705.5,319.2L709,324.5L706.5,328L714.5,329.3M651.2,337.4L656.1,331.2L660.1,329L665.4,331L669.4,331.2L672.6,333.4M593.8,312.9L596.9,310.9L602.9,313.5L610.4,319.1L614.6,320.3L617.1,324.4L622.9,326.1L628.9,329.8L637.3,331.8L646,332.6M447.9,355.8L450.7,346.2L461.4,341.9L460.8,338.1L457.2,336.7L457.1,329.3L449.9,325.6L446.9,320.5L443.3,316L455.7,320.3L463.2,319.1L467.6,320.2L469.1,318.3L474.3,319L484,315.5L484.2,308.1L488.4,303.2L493.9,303.2L494.7,300.8L500.4,299.6L503.2,300.5L506.1,298L505.7,292.7L508.8,287.4L513.6,285.1L510.6,279.2L517.7,279.5L519.8,276.3L519.4,272.8L523.2,269L522.3,264.4L520.5,260.5L524.9,256.5L532.9,254.6L541.4,253.5L545.2,251.8L549.6,250.7L555.1,255.1L557.2,262.2L569.5,265.9M495,250.6L497.3,251.7L502.7,248.8L505.2,250.6L507.6,246.3L512,246.5L513.2,245.1L514,241.3L517.2,238L521.2,240.1L520.4,243L522.6,243.5L521.9,251.4L524.9,254.4L527.5,252.4L530.8,251.5L535.4,247.3L540.6,248L548.2,248L549.6,250.7M443.3,316L450,308.2L449.4,302.6L443.8,301.1L443.2,295.5L440.7,288.5L443.9,283.6L440.7,282.3L442.7,275.8L445.7,264.4L453.4,267.9L459,266.7L460.5,262.5L466.4,261.1L470.6,258.3L472.1,250.9L478.3,249.1L479.5,245.8L483,248.3L485.3,248.6M518.7,221.1L516,224L507.9,222.4L507.2,228L515.2,227.3L524.4,230.4L538.5,228.9L540.4,237.8L542.8,236.8L547.4,239L547.1,242.7L548.2,248M587.5,200.2L586.5,202.5L574.7,207.9L572.1,211.8L562.6,213L559.7,219.3L551.9,217.9L546.7,219.9L539.6,224.5L540.6,226.7L538.5,228.9M445.7,264.4L445.1,256.7L439.6,256.4L431,248.1L425.1,247.1L416.9,242.3L411.6,241.4L408.3,243.2L403.3,242.9L398.1,248.3L391.5,250.1M323.4,250.4L319.3,242.9L320.8,239.9L318.5,229L323.6,226.2L324.8,229.9L328.5,234.3L333.6,235.5L336.3,235.3L345.1,228.2L347.9,227.5L350.1,230.3L347.5,235L352.2,240L354,239.6M259.3,262.9L261.2,260.9L263.2,258.8L263.6,253.7L266.1,255.5L274.3,252.9L278.2,254.6L284.4,254.6L292.9,251.1L296.9,251.3L305.4,249.8M333.6,235.5L330.6,230L330.6,228.5L327.3,228.5L325.1,226L323.6,226.2L320.7,223.4L315.1,221L315.8,216.2L314.6,212.7L324.9,211.2L326.4,213.8L329.3,215.5L327.8,218L331.8,221.3L329.7,224.4L332.8,227L336.1,228.6L336.3,235.3M226.8,92.9L220.4,93.6L218.1,96.3L217.6,102.3L214.6,101.1L207.9,101.7L206,98.9L203.2,101L200.4,99.3L194.6,99L186.2,96.2L178.7,95.2L173,95.5L168.9,98.7L165.3,99.2L165.2,93.8L162.9,88.2L167.3,85.7L167.4,80.8L165.3,76.1L165,70.5L172.2,70.6L180.3,65.8L182,58.6L188.1,54.4L187.4,48.5L191.9,46.3L199.9,41.2M210.5,169.8L207.2,168L203.7,169.7L200.3,167.8L202.2,166.6L203.5,162.9L205.6,159.5L205,157.6L206.6,156.7L207.3,158.2L211.7,158.5L213.7,157.7L212.3,156.6L212.8,155L210.2,152.3L209.1,147.7L206.4,145.9L207,142.1L203.6,139.2L200.5,138.7L195.1,135.3L190.1,136.4L188.3,138L185.2,138L183.3,140.6L177.8,141.7L175.3,143.4L171.8,140.7L167.1,140.6L162.5,139.4L159.2,141.8L158.7,138.8L154.6,135.8L156.1,131.2L158.1,128.3L159.7,128.9L157.8,123.8L164.6,114.2L168.3,112.8L169,109.5L165.3,99.2M158.1,128.3L151,123.9L145.7,125.5L142.2,124.3L137.8,126.8L134,122.7L131,124.3L130.5,123.6L127.1,117.9L121.6,117.2L120.9,113.6L115.8,112.3L114.7,115.3L110.6,112.9L111.1,109.6L105.5,108.6L102,104.8L98.9,97.2L99.5,93L97.7,86.5L95,82.1L97,78.8L95.3,72.5M159.4,65.2L163.2,66.6L165,70.5M159.2,141.8L154.7,144.1L151.2,151.6L146.7,158.9L140.7,160.9L136.1,160.5L130.4,163.3L127.6,164.9L121.4,162.8L115.9,158.2L113.5,156.9L112.1,153.2L110.8,153.1M116.6,139.1L116,143.6L111.9,143.7L113.3,146.1L110.8,153.1L109.4,154.9L102.9,155.2L99.1,157.6L93,156.8L82.3,154L80.7,150.2L73.3,152.1L72.5,154.2L67.9,152.7L64.1,152.4L60.8,150.4L61.9,147.7L61.6,145.7L63.9,145.1L67.6,148.2L68.7,145.3L75.3,145.7L80.6,143.8L84.1,144.1L86.5,146.4L87.2,144.5L86.1,137.2L88.8,135.8L91.4,130.6L96.9,134.3L101.1,129.6L103.8,128.8L109.5,132.2L113,131.7L116.5,133.8L115.8,135.2L116.6,139.1L120.4,141.9L123.1,143.2L129.4,141.8L130,139.6L132.9,139.2L136.6,137.5L137.4,138.2L140.8,136.8L142.6,134.2L145,133.5L153,136.9L154.6,135.8M200.3,167.8L199,162.9L199.8,158.3L199.6,153.6L195.3,147L192.9,142.4L190.6,139.1L188.3,138M202.8,186.4L198.4,185.3L193,181.5L184.2,183.9L180.5,186.6L169.6,186L163.9,184.4L161,185.2L158.8,180.9L157.5,179.1L159.2,177.3L157.4,176L155,178.4L150.7,175.3L150.1,171L145.6,168.5L144.7,165.1L140.7,160.9M146.9,43L155.4,38.9L167.9,39.8L175.2,38.4L176.3,41.2L180.2,42.1L187.4,48.5M171.2,19L177.5,16.5L180.8,18.2L187.2,23.4L193.3,23.4M102,104.8L98.7,106.1L96.7,104.7L94.8,107L89.5,109.2L86.7,112.1L81.3,114.7L82.6,118.2L83.4,123L87.2,125.8L91.4,130.6M61.6,145.7L53.7,142.4L52.1,144.8L45.8,144.7M36.3,124L36.7,118.9L35.2,116.3L36.1,108.4L34.8,95.9L39.3,95.9L41.1,91.4L43,80.1L41.6,75.9M53.7,57.1L59.3,58.8L64.1,56.8M198.6,203.6L192.2,202.3L184.6,205.4L184.5,210.4L177.8,211.3L172.5,207.9L166.6,210.6L161,210.3L160.5,203.7L156.8,200.5L158,199.1L157.2,197.9L158.5,194.6L161.3,191.5L157.7,187L157,183.3L158.8,180.9M184.6,205.4L188.2,208.1L185.9,214.3L184.1,215.4M140.2,227.1L143.7,222.4L144.1,219.2L146.5,217.8L146.7,215.2L151.5,214.3L154.4,212.2L158.4,212.4L159.6,210.6L161,210.3M299.5,208.3L307.4,207.9L314.6,212.7M134.4,204.9L133.9,201.7L137.1,196.8L137.6,198.7L139.6,197.8L141.2,200.5L143,201.5L143.5,205.1L142.5,208.5L143.6,212.8L146.7,215.2M130.4,163.3L132.2,167.4L134.5,170.4L131.7,174.4L128.3,172.1L123.2,172.2L116.8,170.4L113.3,170.7L111.7,172.9L109,170.4L107.4,174.8L111.1,179.7L112.7,182.9L116.1,186.8L118.9,189L121.8,193.3L128.4,197.2L127.5,198.9M92.3,167.6L97.5,168L98.9,166.2L101.4,167.9L104.3,168.1L104.3,165.2L106.9,164.1L107.6,159.7L113.5,156.9M67.9,152.7L67.4,157.1L64.1,158.9L58.6,157.6L57,161.9L53.4,162.3L52.1,160.5L48,164.2L44.4,164.7L41.1,162.4M32.5,123.2L33.3,116.7L35.2,116.3M14.9,102L20.4,102.9L27.2,100.4L32,105.6L36.1,108.4M93,156.8L92.2,162.1L94,166.7M324.9,211.2L326.7,209.6L332.3,212.4L336.3,213L337.3,211.8L333.7,206.5L335.6,205.1M116.5,133.8L117.5,131.3L120.8,131.5L123.3,130.3L123.5,129.3L125,128.7L125.5,126.2L127.2,125.7L128.3,123.6L130.5,123.6M243.1,269.8L242.3,269.5L240.8,270.2L239.7,270L239.3,270.4L239.2,269.4L238.7,268.9L237.2,268.8L235.2,269.6L233.8,269.1M176.3,380.8L176.3,350.9L176.3,321L174.1,314.1L176,308.8L174.8,305.1L177.5,300.9M131.7,174.4L134.4,174.4L132.5,179L136.1,182.9L135,187.8L133.3,188.3L131.9,189.2L129.5,191.6L128.4,197.2M143.5,205.1L144.4,205.2L144.7,203.2L149.1,201.6L150.8,201.2L153.3,200.7L156.8,200.5M150.8,201.2L150.6,200.5L151.4,199.3L152.3,196.8L151.2,196.9L149.8,195L148.6,194.5L147.6,192.9L146.2,192.3L145.1,190.8L143.8,191.4L142.8,194.8L141,195.5L141.6,194.6L138.7,192.5L136.3,191.4L135.2,190L133.3,188.3M141,195.5L139.6,197.8","pts":[[94.6,196.9],[83.3,204.7],[166.8,242.8],[205.9,213.5],[323.6,206.5],[488.5,226.8],[562.4,191.2],[785.8,141.7],[856.5,224.4],[935.2,246.6]],"segs":[[[94.6,196.9],[94.1,197.2],[93.6,197.5],[93.1,197.8],[92.7,198.2],[92.2,198.5],[91.7,198.8],[91.2,199.1],[90.8,199.5],[90.3,199.8],[89.8,200.1],[89.3,200.4],[88.9,200.8],[88.4,201.1],[87.9,201.4],[87.5,201.8],[87,202.1],[86.5,202.4],[86.1,202.7],[85.6,203.1],[85.1,203.4],[84.7,203.7],[84.2,204.1],[83.7,204.4],[83.3,204.7]],[[83.3,204.7],[86.9,206.1],[90.6,207.5],[94.2,209],[97.8,210.4],[101.5,211.9],[105,213.4],[108.6,214.9],[112.2,216.4],[115.7,218],[119.2,219.5],[122.8,221.1],[126.2,222.7],[129.7,224.3],[133.2,225.9],[136.6,227.5],[140,229.2],[143.4,230.8],[146.8,232.5],[150.2,234.2],[153.6,235.9],[156.9,237.6],[160.2,239.3],[163.5,241],[166.8,242.8]],[[166.8,242.8],[168.4,241.5],[170,240.3],[171.5,239.1],[173.1,237.8],[174.7,236.6],[176.3,235.4],[177.9,234.1],[179.5,232.9],[181.1,231.7],[182.7,230.5],[184.3,229.3],[185.9,228],[187.6,226.8],[189.2,225.6],[190.8,224.4],[192.5,223.2],[194.1,222],[195.8,220.8],[197.5,219.5],[199.1,218.3],[200.8,217.1],[202.5,215.9],[204.2,214.7],[205.9,213.5]],[[205.9,213.5],[210.7,212.8],[215.6,212.1],[220.4,211.5],[225.3,210.9],[230.1,210.3],[235,209.8],[239.9,209.3],[244.8,208.8],[249.7,208.4],[254.6,208],[259.5,207.7],[264.4,207.3],[269.3,207.1],[274.2,206.8],[279.2,206.6],[284.1,206.5],[289,206.3],[294,206.2],[298.9,206.2],[303.8,206.2],[308.8,206.2],[313.7,206.3],[318.6,206.4],[323.6,206.5]],[[323.6,206.5],[330.6,206.5],[337.6,206.6],[344.6,206.7],[351.6,206.9],[358.6,207.3],[365.6,207.6],[372.6,208.1],[379.6,208.6],[386.5,209.2],[393.5,209.9],[400.4,210.7],[407.3,211.5],[414.2,212.4],[421.1,213.4],[428,214.4],[434.8,215.5],[441.6,216.7],[448.4,217.9],[455.2,219.3],[461.9,220.6],[468.6,222.1],[475.3,223.6],[481.9,225.2],[488.5,226.8]],[[488.5,226.8],[491.5,225.2],[494.4,223.6],[497.3,222],[500.3,220.5],[503.3,218.9],[506.2,217.3],[509.2,215.8],[512.3,214.2],[515.3,212.7],[518.3,211.2],[521.4,209.7],[524.5,208.2],[527.5,206.7],[530.7,205.2],[533.8,203.8],[536.9,202.3],[540,200.9],[543.2,199.4],[546.4,198],[549.6,196.6],[552.8,195.2],[556,193.9],[559.2,192.5],[562.4,191.2]],[[562.4,191.2],[570.9,187.7],[579.4,184.2],[588,180.9],[596.7,177.7],[605.5,174.6],[614.4,171.6],[623.3,168.7],[632.4,166],[641.5,163.4],[650.7,160.9],[660,158.5],[669.4,156.3],[678.8,154.2],[688.3,152.3],[697.9,150.5],[707.5,148.9],[717.2,147.4],[726.9,146.1],[736.6,145],[746.4,144],[756.3,143.2],[766.1,142.5],[776,142],[785.8,141.7]],[[785.8,141.7],[789.2,145.2],[792.5,148.7],[795.8,152.2],[799,155.7],[802.2,159.1],[805.3,162.6],[808.5,166.1],[811.6,169.6],[814.6,173],[817.6,176.5],[820.6,180],[823.5,183.4],[826.4,186.9],[829.3,190.3],[832.2,193.8],[835,197.2],[837.8,200.6],[840.5,204],[843.3,207.4],[846,210.8],[848.6,214.2],[851.3,217.6],[853.9,221],[856.5,224.4]],[[856.5,224.4],[859.8,225.2],[863.2,225.9],[866.6,226.7],[869.9,227.5],[873.3,228.3],[876.6,229.2],[880,230],[883.3,230.9],[886.6,231.7],[889.9,232.6],[893.2,233.5],[896.5,234.5],[899.8,235.4],[903,236.4],[906.3,237.3],[909.5,238.3],[912.8,239.3],[916,240.3],[919.2,241.3],[922.4,242.4],[925.6,243.4],[928.8,244.5],[932,245.5],[935.2,246.6]]],"dist":[152,1051,562,1320,1878,918,2377,1168,953]};
+(function(){
+  var LIVE = !/[?&]demo=1/.test(location.search); // dati veri; la vecchia anteprima solo con ?demo=1
+  var DATA_URL = "https://script.google.com/macros/s/AKfycbxUdPCT6p2LXPlT5FEnsg5n5gLVerSsznAUR0O4F2YZtj7KKQA-vs-mFHegcMqkKSkUMA/exec";
+  var RETURN_COLOR = "#FF6B3D";
+  var STOPS = [
+    ["Roseto", 8, -10, "start", "Si parte dal Sacro Cuore, con lo zaino in spalla e tutta la parrocchia dietro."],
+    ["Roma", -8, 20, "end", "Il cuore della Chiesa: da qui il Papa invita i giovani di tutto il mondo."],
+    ["Atene", 0, 24, "middle", "San Paolo annuncia il Dio sconosciuto all'Areopago (At 17)."],
+    ["Istanbul", 0, -14, "middle", "L'antica Costantinopoli, ponte tra Europa e Asia."],
+    ["Tbilisi", 0, -14, "middle", "La Georgia è tra le prime nazioni cristiane, evangelizzata da santa Nino nel IV secolo."],
+    ["Samarcanda", 0, 26, "middle", "Il cuore della Via della Seta, dove si incrociavano mercanti e pellegrini."],
+    ["Almaty", 0, -14, "middle", "Ai piedi dei monti Tien Shan, in Kazakistan."],
+    ["Ulan Bator", 0, -14, "middle", "Nel 2023 papa Francesco ha visitato la piccola Chiesa della Mongolia."],
+    ["Pechino", 0, 26, "middle", "Il gesuita marchigiano Matteo Ricci ci arrivò nel 1601."],
+    ["Seul", 0, 26, "middle", "Arrivo! La Chiesa coreana è nata grazie a dei laici e ha i suoi santi martiri."]
+  ];
+  var cum = [0]; GEO.dist.forEach(function(d){ cum.push(cum[cum.length-1] + d); });
+  var GOAL = cum[cum.length-1];
+
+  var FEED = [
+    ["Giulia e Paolo", 100, "Verso Samarcanda", "Per tutti i ragazzi che partono", "2 ore fa", ""],
+    ["3ª comunità", 400, "Tra Tbilisi e Samarcanda", "", "ieri", "colletta"],
+    ["Anonimo", 25, "Tra Tbilisi e Samarcanda", "", "ieri", ""],
+    ["Nonna Teresa", 50, "Tra Tbilisi e Samarcanda", "Per mio nipote Luca, buon cammino", "2 giorni fa", ""],
+    ["Gruppo del venerdì", 120, "Tra Istanbul e Tbilisi", "Ce la facciamo!", "3 giorni fa", "post cresima"],
+    ["Pizzeria Il Faro", 200, "Tra Istanbul e Tbilisi", "Buon viaggio ragazzi", "5 giorni fa", "sponsor"]
+  ];
+
+  function fmt(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  var NS = "http://www.w3.org/2000/svg", svg = document.getElementById("map");
+  function el(tag, a, parent){ var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); (parent||svg).appendChild(e); return e; }
+
+  var defs0 = el("defs", {});
+  // graticola leggera
+  var g = el("g", {stroke:"#FFFFFF", "stroke-width":"0.6", opacity:".08", fill:"none"});
+  for (var x=0; x<=1000; x+=62.5) el("line", {x1:x, y1:0, x2:x, y2:400}, g);
+  for (var y=0; y<=400; y+=62.5) el("line", {x1:0, y1:y, x2:1000, y2:y}, g);
+  var gd = el("linearGradient", {id:"terra", x1:"0", y1:"0", x2:"1", y2:"0"}, defs0);
+  [["0","#3D5A8C"],["0.22","#4C6FA0"],["0.32","#3F7484"],["0.45","#56679E"],["0.55","#62568F"],["0.66","#46687A"],["0.78","#5A7FA8"],["0.86","#6A5D8C"],["1","#3D5A8C"]].forEach(function(st){ el("stop", {offset:st[0], "stop-color":st[1]}, gd); });
+  var gn = el("linearGradient", {id:"nord", x1:"0", y1:"0", x2:"0", y2:"1"}, defs0);
+  el("stop", {offset:"0", "stop-color":"#2E4A78", "stop-opacity":"0.7"}, gn);
+  el("stop", {offset:"0.45", "stop-color":"#2E4A78", "stop-opacity":"0.2"}, gn);
+  el("stop", {offset:"0.62", "stop-color":"#2E4A78", "stop-opacity":"0"}, gn);
+  var gs = el("radialGradient", {id:"luce", cx:"0.35", cy:"0.3", r:"0.9"}, defs0);
+  el("stop", {offset:"0", "stop-color":"#BFD4FF", "stop-opacity":"0.12"}, gs);
+  el("stop", {offset:"1", "stop-color":"#FFFFFF", "stop-opacity":"0"}, gs);
+  el("path", {d:GEO.land, fill:"url(#terra)", stroke:"none"});
+  el("path", {d:GEO.land, fill:"url(#nord)", stroke:"none"});
+  el("path", {d:GEO.land, fill:"none", stroke:"#9DB8E8", "stroke-width":"1.2", opacity:".7"});
+  el("rect", {x:"0", y:"0", width:"1000", height:"400", fill:"url(#luce)"});
+  el("path", {d:GEO.bord, fill:"none", stroke:"#9DB8E8", opacity:".55", "stroke-width":"0.9", "stroke-dasharray":"4 2"});
+
+  function ptsToD(a){ return "M" + a.map(function(p){return p[0]+","+p[1];}).join("L"); }
+  var full = GEO.segs.reduce(function(acc, s, i){ return acc.concat(i ? s.slice(1) : s); }, []);
+  var halo0 = el("filter", {id:"cometa", x:"-10%", y:"-50%", width:"120%", height:"200%"}, defs0); el("feGaussianBlur", {stdDeviation:"4"}, halo0);
+  el("path", {d:ptsToD(full), fill:"none", stroke:"#FFE9A0", opacity:".6", "stroke-width":"3", "stroke-dasharray":"0.1 9", "stroke-linecap":"round"});
+  var casing = el("path", {d:"", fill:"none", stroke:"#FFD400", opacity:".55", filter:"url(#cometa)", "stroke-width":"12", "stroke-linecap":"round", "stroke-linejoin":"round"});
+  var done = el("path", {d:"", fill:"none", stroke:"#FFE033", "stroke-width":"5", "stroke-linecap":"round", "stroke-linejoin":"round"});
+  var backCasing = el("path", {d:"", fill:"none", stroke:"#FF9A3D", opacity:".5", filter:"url(#cometa)", "stroke-width":"12", "stroke-linecap":"round", "stroke-linejoin":"round"});
+  var back = el("path", {d:"", fill:"none", stroke:RETURN_COLOR, "stroke-width":"4", "stroke-linecap":"round", "stroke-linejoin":"round"});
+
+  var dots = [], labels = [];
+  GEO.pts.forEach(function(p, i){
+    var big = i===0 || i===GEO.pts.length-1;
+    dots.push(el("circle", {cx:p[0], cy:p[1], r: big ? 7 : 5, fill:"#13285A", stroke:"#FFE9A0", "stroke-width":"2.5"}));
+    var s = STOPS[i];
+    var t = el("text", {x:p[0]+s[1], y:p[1]+s[2], "text-anchor":s[3], class:"city"});
+    t.textContent = s[0]; labels.push(t);
+  });
+  var pulse = el("circle", {r:"10", fill:"var(--pin)", opacity:".4", class:"pulse"});
+  el("animate", {attributeName:"r", values:"9;22;9", dur:"2.2s", repeatCount:"indefinite"}, pulse);
+  el("animate", {attributeName:"opacity", values:".5;0;.5", dur:"2.2s", repeatCount:"indefinite"}, pulse);
+  var marker = el("g", {});
+  el("path", {d:"M0,0 C-3,-7 -11,-12 -11,-21 A11,11 0 1 1 11,-21 C11,-12 3,-7 0,0 Z", fill:"var(--pin)", stroke:"#B3261E", "stroke-width":"1"}, marker);
+  el("circle", {cx:"0", cy:"-21", r:"4.2", fill:"#7A1A13"}, marker);
+
+  var lastX = 0, COUNT = null, ANIM = 0;
+  function corri(to){
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ update(to); return; }
+    var t0 = null, id = ++ANIM, dur = Math.min(2600, 900 + to / 6);
+    function step(t){ if (id !== ANIM) return; if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); update(to * k); if (k < 1) requestAnimationFrame(step); else requestAnimationFrame(centerMap); }
+    requestAnimationFrame(step);
+  }
+  // punto e percorso fatto (da Roseto) a "km" chilometri
+  function posAt(km){
+    var seg = 1;
+    while (seg < cum.length-1 && cum[seg] < km) seg++;
+    var f = Math.max(0, Math.min(1, (km - cum[seg-1]) / (cum[seg] - cum[seg-1])));
+    var sp = GEO.segs[seg-1], n = sp.length-1, pos = f*n, k = Math.floor(pos), r = pos-k;
+    var a = sp[k], b = sp[Math.min(k+1, n)];
+    var cx = a[0] + (b[0]-a[0])*r, cy = a[1] + (b[1]-a[1])*r;
+    var trail = [];
+    for (var i=0; i<seg-1; i++) trail = trail.concat(i ? GEO.segs[i].slice(1) : GEO.segs[i]);
+    trail = trail.concat((seg-1 ? sp.slice(1, k+1) : sp.slice(0, k+1)));
+    trail.push([+cx.toFixed(1), +cy.toFixed(1)]);
+    return {x:cx, y:cy, trail:trail};
+  }
+  function update(raised){
+    var andata = Math.min(raised, GOAL), ritorno = Math.max(0, Math.min(raised - GOAL, GOAL));
+    var fwd = posAt(andata);
+    done.setAttribute("d", ptsToD(fwd.trail)); casing.setAttribute("d", ptsToD(fwd.trail));
+    var cx = fwd.x, cy = fwd.y;
+    if (ritorno > 0){
+      var bk = posAt(GOAL - ritorno);
+      var whole = posAt(GOAL).trail, from = bk.trail.length - 1;
+      var backTrail = [[bk.x, bk.y]].concat(whole.slice(from));
+      back.setAttribute("d", ptsToD(backTrail)); backCasing.setAttribute("d", ptsToD(backTrail));
+      cx = bk.x; cy = bk.y;
+    } else { back.setAttribute("d", ""); backCasing.setAttribute("d", ""); }
+    marker.setAttribute("transform", "translate(" + cx.toFixed(1) + "," + cy.toFixed(1) + ")");
+    pulse.setAttribute("cx", cx); pulse.setAttribute("cy", cy);
+    var nextIdx = 0; while (nextIdx < cum.length && cum[nextIdx] <= andata) nextIdx++;
+    dots.forEach(function(d, i){ d.setAttribute("fill", cum[i] <= andata ? "#FFE033" : "#13285A"); });
+    labels.forEach(function(t, i){ t.setAttribute("class", cum[i] <= andata || i === nextIdx ? "city" : "city far"); });
+    lastX = cx;
+
+    raised = Math.round(raised); document.getElementById("kmNow").textContent = fmt(raised);
+    document.getElementById("eur").textContent = "€ " + fmt(raised);
+    document.getElementById("count").textContent = fmt(COUNT === null ? Math.round(raised/37) : COUNT);
+    var bar = document.getElementById("barFill"), nt = document.getElementById("nextText");
+    var leftLbl = document.getElementById("leftLbl"), left = document.getElementById("left");
+    if (ritorno <= 0){
+      leftLbl.textContent = "Mancano a Seul"; left.textContent = fmt(GOAL-andata) + " km";
+      bar.style.background = ""; bar.style.width = (andata/GOAL*100).toFixed(1) + "%";
+      if (andata >= GOAL) nt.innerHTML = "<b>Siamo arrivati a Seul!</b> Ora si torna a Roseto.";
+      else nt.innerHTML = "Prossima tappa: <b>" + STOPS[nextIdx][0] + "</b> · mancano " + fmt(cum[nextIdx]-andata) + " km";
+    } else {
+      leftLbl.textContent = "Mancano a Roseto"; left.textContent = fmt(GOAL-ritorno) + " km";
+      bar.style.background = RETURN_COLOR; bar.style.width = (ritorno/GOAL*100).toFixed(1) + "%";
+      if (ritorno >= GOAL) nt.innerHTML = "<b>Andata e ritorno completati!</b> Grazie a tutti.";
+      else {
+        var p = GOAL - ritorno, bi = cum.length-1; while (bi > 0 && cum[bi] >= p) bi--;
+        nt.innerHTML = "Viaggio di ritorno · prossima tappa: <b>" + STOPS[bi][0] + "</b> · mancano " + fmt(p - cum[bi]) + " km";
+      }
+    }
+    renderStops(andata);
+  }
+
+  function centerMap(){
+    var sc = document.getElementById("mapScroll");
+    if (sc.scrollWidth <= sc.clientWidth) return;
+    var scale = svg.clientWidth / 1000;
+    sc.scrollLeft = Math.max(0, lastX*scale - sc.clientWidth/2);
+  }
+
+  function renderStops(km){
+    var ol = document.getElementById("stops"); ol.innerHTML = "";
+    var found = false;
+    STOPS.forEach(function(s, i){
+      var cls = "todo", st = "";
+      if (cum[i] <= km){ cls = "done"; st = "Raggiunta"; }
+      else if (!found){ cls = "next"; st = "Prossima"; found = true; }
+      var li = document.createElement("li"); li.className = cls;
+      li.style.setProperty("--rot", ((i * 37) % 13 - 6) + "deg");
+      li.innerHTML = '<div class="stamp"><span class="sn"></span><span class="sk"></span><span class="ss"></span></div><p></p>';
+      li.querySelector(".sn").textContent = s[0];
+      li.querySelector(".sk").textContent = fmt(cum[i]) + " km";
+      li.querySelector(".ss").textContent = st || "In attesa";
+      li.querySelector("p").textContent = s[4];
+      ol.appendChild(li);
+    });
+  }
+
+
+
+  var NOMI = ["Marco R.","Famiglia Di Marco","Anonimo","Lucia T.","Sara e Davide","Anonimo","Nonno Peppe","Chiara M.","Classe 3ª B","Anonimo","Famiglia Rossi","Giorgio P.","Elena V.","Anonimo","Coro parrocchiale","Matteo S.","Anna e Luigi","Anonimo","Francesca D.","Bar Centrale","Paola C.","Anonimo","Famiglia Ferri","Stefano L."];
+  var EUR = [10,25,50,10,100,25,50,15,80,10,25,30,50,25,150,10,50,20,25,100,10,25,50,35];
+  var DED = ["","Buon cammino!","","Per Giulia","","","Pregate per noi a Seul","","","","Forza ragazzi","","","","Con affetto","","","","","Buon viaggio","","","Per i nostri figli",""];
+  NOMI.forEach(function(n, i){ FEED.push([n, EUR[i], i < 8 ? "Tra Istanbul e Tbilisi" : (i < 16 ? "Tra Atene e Istanbul" : "Tra Roma e Atene"), DED[i], (6 + Math.floor(i*1.6)) + " giorni fa", n === "Bar Centrale" ? "sponsor" : (n === "Classe 3ª B" || n === "Coro parrocchiale" ? "colletta" : "")]); });
+  var feed = document.getElementById("feed"), moreBtn = document.getElementById("moreBtn"), SHOW = 6, all = false;
+  function renderFeed(){
+  feed.innerHTML = "";
+  feed.classList.toggle("all", all);
+  if (!FEED.length){
+    var e = document.createElement("li"); e.className = "empty";
+    e.textContent = "Ancora nessun tratto adottato: adotta il primo!";
+    feed.appendChild(e); moreBtn.hidden = true; return;
+  }
+  moreBtn.hidden = FEED.length <= SHOW;
+  (all ? FEED : FEED.slice(0, SHOW)).forEach(function(r){
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="av"></span><span class="who"></span><span class="km"></span><span class="sub"></span><span class="when"></span>';
+    var ini = r[0].replace(/[^A-Za-zÀ-ÿ0-9 ]/g, "").split(" ").filter(Boolean).map(function(w){return w.charAt(0);}).slice(0,2).join("").toUpperCase();
+    li.querySelector(".av").textContent = ini || "?";
+    var who = li.querySelector(".who"); who.textContent = r[0];
+    if (r[5]){ var tg = document.createElement("span"); tg.className = "tag"; tg.textContent = r[5]; who.appendChild(tg); }
+    li.querySelector(".km").textContent = "+" + r[1] + " km";
+    li.querySelector(".sub").textContent = r[3] ? "“" + r[3] + "”" : r[2];
+    li.querySelector(".when").textContent = r[4];
+    feed.appendChild(li);
+  });
+  moreBtn.textContent = all ? "Mostra solo le ultime" : "Vedi tutte le donazioni (" + FEED.length + ")";
+  moreBtn.setAttribute("aria-expanded", all ? "true" : "false");
+  }
+  moreBtn.addEventListener("click", function(){ all = !all; renderFeed(); if (!all) document.getElementById("feedTitle").scrollIntoView({block:"nearest"}); });
+  renderFeed();
+
+  var sim = document.getElementById("sim");
+  sim.addEventListener("input", function(){ ANIM++; update(+sim.value); });
+  sim.addEventListener("change", centerMap);
+
+  var amount = 25, chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var btn = document.getElementById("donaBtn"), imp = document.getElementById("importo");
+  function setBtn(){ btn.textContent = "Dona € " + fmt(amount) + " con PayPal"; }
+  chips.forEach(function(c){
+    c.addEventListener("click", function(){
+      chips.forEach(function(o){ o.setAttribute("aria-pressed","false"); });
+      c.setAttribute("aria-pressed","true"); amount = +c.dataset.v; imp.value = ""; setBtn();
+    });
+  });
+  imp.addEventListener("input", function(){
+    var v = parseInt(imp.value, 10);
+    if (v > 0){ chips.forEach(function(o){ o.setAttribute("aria-pressed","false"); }); amount = v; setBtn(); }
+  });
+  document.getElementById("donaForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (chiediDedica()) return;
+    var via = (e.submitter && e.submitter.value) || "PayPal";
+    var n = document.getElementById("nome").value.replace(/\s+/g, " ").trim().slice(0, 40);
+    var shown = n || "Anonimo";
+    var box = document.getElementById("donaNotice");
+    box.textContent = "Anteprima: qui si aprirebbe " + via + " per € " + fmt(amount) + ". Sulla mappa comparirebbe “" + shown + "” con +" + fmt(amount) + " km.";
+    box.hidden = false;
+  });
+  var dedicaChiesta = false;
+  function chiediDedica(){
+    var t = document.getElementById("dedica"), box = document.getElementById("donaNotice");
+    if (dedicaChiesta || t.value.trim()) return false;
+    dedicaChiesta = true;
+    var m = document.createElement("div"); m.className = "ask-bg"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+    m.innerHTML = '<div class="ask-card"><div class="ask-ic">💛</div><h3>Vuoi lasciare una dedica ai ragazzi?</h3><p>La leggeranno prima di partire per Seul. Non è obbligatoria.</p><button type="button" class="ask-si">✍️ Scrivo una dedica</button><button type="button" class="ask-no">Continua senza dedica</button></div>';
+    document.body.appendChild(m); document.body.classList.add("ask-open");
+    function chiudi(){ m.remove(); document.body.classList.remove("ask-open"); }
+    m.querySelector(".ask-si").onclick = function(){ chiudi(); t.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(function(){ t.focus(); }, 400); };
+    m.querySelector(".ask-no").onclick = function(){
+      chiudi();
+      box.className = "notice go"; box.hidden = false;
+      box.textContent = "👇 Ok, continuiamo senza dedica! Clicca di nuovo per donare.";
+      var pp = document.getElementById("ppButtons"); (pp.hidden ? btn : pp).scrollIntoView({ block: "center", behavior: "smooth" });
+      box.classList.remove("pulse"); void box.offsetWidth; box.classList.add("pulse");
+    };
+    m.addEventListener("click", function(e){ if (e.target === m) chiudi(); });
+    return true;
+  }
+  var PP_CLIENT = "BAARorunpPO0kfGhsDF0_4zeKP3uG0owqLP6XrlI7U9vwP4sjj4nRHrOu2rjwx2hNhpeYUXmPo1EZI0PFo";
+  function ppSum(){ var el = document.getElementById("ppSum"); el.innerHTML = "<span class=\"l\">Stai donando</span><span class=\"v\">€ " + fmt(amount) + "</span><span class=\"k\">= " + fmt(amount) + " km del cammino verso Seul</span>"; }
+  function startPayPal(){
+    var box = document.getElementById("donaNotice");
+    btn.hidden = true; document.getElementById("ppSum").hidden = false; ppSum();
+    chips.forEach(function(c){ c.addEventListener("click", ppSum); }); imp.addEventListener("input", ppSum);
+    var sc = document.createElement("script");
+    sc.src = "https://www.paypal.com/sdk/js?client-id=" + PP_CLIENT + "&currency=EUR&locale=it_IT&intent=capture&components=buttons&disable-funding=paylater";
+    sc.onload = function(){
+      var holder = document.getElementById("ppButtons"); holder.hidden = false;
+      var cfg = {
+        onClick: function(data, actions){
+          if (!(amount >= 1)){ box.className = "notice"; box.textContent = "Scegli un importo di almeno € 1."; box.hidden = false; return actions.reject(); }
+          if (chiediDedica()) return actions.reject();
+          box.hidden = true; return actions.resolve();
+        },
+        createOrder: function(data, actions){
+          var n = document.getElementById("nome").value.replace(/\s+/g, " ").trim().slice(0, 40);
+          return actions.order.create({
+            purchase_units: [{ amount: { currency_code: "EUR", value: amount.toFixed(2) }, description: "Da Roseto a Seul: donazione GMG Seul 2027", custom_id: n }],
+            application_context: { shipping_preference: "NO_SHIPPING", brand_name: "Parrocchia Sacro Cuore Roseto" }
+          });
+        },
+        onApprove: function(data, actions){
+          return actions.order.capture().then(function(o){
+            var cap = o.purchase_units[0].payments.captures[0];
+            var n = document.getElementById("nome").value.trim(), d = document.getElementById("dedica").value.trim();
+            box.className = "notice ok"; box.hidden = false;
+            box.textContent = "Grazie di cuore! La tua donazione di € " + fmt(Math.round(+cap.amount.value)) + " è arrivata: tra pochi secondi la vedi sulla mappa. 🙏";
+            return fetch(DATA_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ captureId: cap.id, nome: n, dedica: d }) })
+              .catch(function(){}).then(function(){ setTimeout(startLive, 800); document.getElementById("nome").value = ""; document.getElementById("dedica").value = ""; });
+          });
+        },
+        onError: function(){ box.className = "notice"; box.hidden = false; box.textContent = "Il pagamento non è andato a buon fine. Nessun addebito: puoi riprovare."; }
+      };
+      function rendi(fonte, stile, dove){
+        var b = paypal.Buttons(Object.assign({ fundingSource: fonte, style: stile }, cfg));
+        if (b.isEligible()) { b.render(dove); return true; }
+        return false;
+      }
+      rendi(paypal.FUNDING.PAYPAL, { shape: "pill", color: "gold", label: "paypal", height: 48 }, "#ppPaypal");
+      if (!rendi(paypal.FUNDING.CARD, { shape: "pill", color: "black", height: 48 }, "#ppCard")){
+        document.getElementById("ppCardLab").hidden = true; document.getElementById("ppOr").hidden = true;
+      }
+    };
+    sc.onerror = function(){ btn.hidden = false; document.getElementById("ppSum").hidden = true; };
+    document.head.appendChild(sc);
+  }
+  function startDemoPay(){
+    btn.hidden = true; var sum = document.getElementById("ppSum"); sum.hidden = false; ppSum();
+    chips.forEach(function(c){ c.addEventListener("click", ppSum); }); imp.addEventListener("input", ppSum);
+    document.getElementById("ppButtons").hidden = false;
+    var box = document.getElementById("donaNotice");
+    function finto(html, cls, via){
+      var b = document.createElement("button"); b.type = "button"; b.className = "pp-fake " + cls; b.innerHTML = html;
+      b.addEventListener("click", function(){
+        if (chiediDedica()) return;
+        var n = document.getElementById("nome").value.replace(/\s+/g, " ").trim().slice(0, 40) || "Anonimo";
+        box.className = "notice"; box.hidden = false;
+        box.textContent = "Anteprima: qui si aprirebbe " + via + " per € " + fmt(amount) + ". Sulla mappa comparirebbe “" + n + "” con +" + fmt(amount) + " km.";
+      });
+      return b;
+    }
+    document.getElementById("ppPaypal").appendChild(finto("<i>PayPal</i>", "pp-fake-y", "PayPal"));
+    document.getElementById("ppCard").appendChild(finto("💳 Carta di debito o di credito", "pp-fake-b", "il pagamento con carta"));
+  }
+  if (LIVE) startPayPal(); else startDemoPay();
+  var MAIL_TO = "darosetoaseul@gmail.com";
+  document.getElementById("mailBtn").addEventListener("click", function(e){
+    e.preventDefault();
+    var n = document.getElementById("nome").value.trim(), d = document.getElementById("dedica").value.trim();
+    var body = "Ciao, ho fatto un bonifico per \"Da Roseto a Seul\". Allego la contabile.\n\nImporto: € \nNome sulla mappa (facoltativo): " + n + "\nDedica (facoltativa): " + d + "\n\nGrazie!";
+    var subj = "Contabile bonifico Da Roseto a Seul";
+    document.getElementById("gmailBtn").href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(MAIL_TO) + "&su=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+    document.getElementById("mailBox").hidden = false;
+    window.location.href = "mailto:" + MAIL_TO + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+  });
+  document.getElementById("copyMail").addEventListener("click", function(){
+    var b = this, t = MAIL_TO;
+    try { navigator.clipboard.writeText(t).then(function(){ b.textContent = "Copiato"; }); } catch(err){}
+  });
+  document.getElementById("copyIban").addEventListener("click", function(){
+    var txt = document.getElementById("ibanTxt"), b = this;
+    function sel(){ var r = document.createRange(); r.selectNodeContents(txt); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+    try { navigator.clipboard.writeText(txt.textContent.replace(/\s/g, "")).then(function(){ b.textContent = "Copiato"; }, sel); } catch(err){ sel(); }
+  });
+
+  function tratto(km){
+    if (km >= GOAL) return "Sulla via del ritorno";
+    var i = 1; while (i < cum.length-1 && cum[i] <= km) i++;
+    return "Tra " + STOPS[i-1][0] + " e " + STOPS[i][0];
+  }
+  function quando(iso){
+    if (!iso) return "";
+    var d = new Date(iso), oggi = new Date(); oggi.setHours(0,0,0,0);
+    var g = Math.round((oggi - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    if (g <= 0) return "oggi"; if (g === 1) return "ieri"; if (g < 30) return g + " giorni fa";
+    return d.toLocaleDateString("it-IT", {day:"numeric", month:"short"});
+  }
+  function startLive(){
+    var bar = document.querySelector(".preview-bar"); if (bar) bar.style.display = "none";
+    FEED.length = 0; COUNT = 0; renderFeed(); update(0);
+    fetch(DATA_URL).then(function(r){ return r.json(); }).then(function(d){
+      var asc = d.elenco.slice().sort(function(a,b){ return a.data.localeCompare(b.data); }), run = 0, pos = {};
+      asc.forEach(function(x, i){ run += x.importo; x._t = tratto(run); });
+      FEED.length = 0;
+      d.elenco.forEach(function(x){ FEED.push([x.nome, Math.floor(x.importo), x._t || "", x.dedica, quando(x.data), x.metodo === "Bonifico" ? "" : ""]); });
+      COUNT = d.donazioni; renderFeed(); corri(d.totale); requestAnimationFrame(centerMap);
+    }).catch(function(){
+      var nt = document.getElementById("nextText"); nt.textContent = "Dati non disponibili in questo momento, riprova tra poco.";
+    });
+  }
+  if (LIVE) startLive(); else { document.querySelector(".preview-bar").hidden = false; corri(+sim.value); }
+  requestAnimationFrame(centerMap);
+  window.addEventListener("resize", centerMap);
+})();
+</script>
+<script>(function(){var c=document.getElementById("cta"),f=document.getElementById("donaForm");if(!c||!f)return;c.classList.add("off");var t=0;function chk(){t=0;c.classList.toggle("off",f.getBoundingClientRect().bottom>0);}addEventListener("scroll",function(){if(!t)t=requestAnimationFrame(chk);},{passive:true});addEventListener("resize",chk);chk();c.addEventListener("click",function(e){var h=document.getElementById("donaTitle");if(!h)return;e.preventDefault();var rid=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:h.getBoundingClientRect().top+scrollY-16,behavior:rid?"auto":"smooth"});});})();</script>
+<script>(function(){var v=document.getElementById("vid"),p=document.getElementById("vplay");if(!v||!p)return;p.addEventListener("click",function(){v.play();});v.addEventListener("play",function(){p.hidden=true;v.controls=true;});v.addEventListener("ended",function(){p.hidden=false;});})();</script>
+</body>
+</html>
