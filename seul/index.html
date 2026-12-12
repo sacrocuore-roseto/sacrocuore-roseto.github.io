@@ -661,6 +661,7 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
   });
   document.getElementById("donaForm").addEventListener("submit", function(e){
     e.preventDefault();
+    if (LIVE && !PP_ON) return;
     if (chiediDedica()) return;
     var via = (e.submitter && e.submitter.value) || "PayPal";
     var n = document.getElementById("nome").value.replace(/\s+/g, " ").trim().slice(0, 40);
@@ -689,6 +690,7 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     m.addEventListener("click", function(e){ if (e.target === m) chiudi(); });
     return true;
   }
+  var PP_ON = false; // false = PayPal e carta in pausa, solo bonifico (rimettere true per riattivarli)
   var PP_CLIENT = "BAARorunpPO0kfGhsDF0_4zeKP3uG0owqLP6XrlI7U9vwP4sjj4nRHrOu2rjwx2hNhpeYUXmPo1EZI0PFo";
   function ppSum(){ var el = document.getElementById("ppSum"); el.innerHTML = "<span class=\"l\">Stai donando</span><span class=\"v\">€ " + fmt(amount) + "</span><span class=\"k\">= " + fmt(amount) + " km del cammino verso Seul</span>"; }
   function startPayPal(){
@@ -755,7 +757,14 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     document.getElementById("ppPaypal").appendChild(finto("<i>PayPal</i>", "pp-fake-y", "PayPal"));
     document.getElementById("ppCard").appendChild(finto("💳 Carta di debito o di credito", "pp-fake-b", "il pagamento con carta"));
   }
-  if (LIVE) startPayPal(); else startDemoPay();
+  function pausaPayPal(){
+    btn.hidden = true;
+    var box = document.getElementById("donaNotice");
+    box.className = "notice"; box.hidden = false;
+    box.textContent = "💳 Le donazioni con PayPal e carta saranno attive a breve. Per ora puoi donare con un bonifico, trovi i dati qui sotto 👇";
+    var t = document.querySelector(".iban-t"); if (t) t.innerHTML = '<span class="pp-ic">🏦</span> Dona con bonifico';
+  }
+  if (!LIVE) startDemoPay(); else if (PP_ON) startPayPal(); else pausaPayPal();
   var MAIL_TO = "darosetoaseul@gmail.com";
   document.getElementById("mailBtn").addEventListener("click", function(e){
     e.preventDefault();
