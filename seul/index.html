@@ -678,7 +678,17 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     var m = document.createElement("div"); m.className = "ask-bg"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
     m.innerHTML = '<div class="ask-card"><div class="ask-ic">💛</div><h3>Vuoi lasciare una dedica ai ragazzi?</h3><p>La leggeranno prima di partire per Seul. Non è obbligatoria.</p><button type="button" class="ask-si">✍️ Scrivo una dedica</button><button type="button" class="ask-no">Continua senza dedica</button></div>';
     document.body.appendChild(m); document.body.classList.add("ask-open");
-    function chiudi(){ m.remove(); document.body.classList.remove("ask-open"); }
+    // il gesto "indietro" del telefono chiude la finestra invece di uscire dalla pagina
+    try { history.pushState({ askDedica: 1 }, ""); } catch (x) {}
+    var aperta = true;
+    function suPop(){ chiudi(true); }
+    window.addEventListener("popstate", suPop);
+    function chiudi(daIndietro){
+      if (!aperta) return; aperta = false;
+      window.removeEventListener("popstate", suPop);
+      m.remove(); document.body.classList.remove("ask-open");
+      if (!daIndietro && history.state && history.state.askDedica) { try { history.back(); } catch (x) {} }
+    }
     m.querySelector(".ask-si").onclick = function(){ chiudi(); t.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(function(){ t.focus(); }, 400); };
     m.querySelector(".ask-no").onclick = function(){
       chiudi();
