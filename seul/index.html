@@ -690,7 +690,7 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     m.addEventListener("click", function(e){ if (e.target === m) chiudi(); });
     return true;
   }
-  var PP_ON = false; // false = PayPal e carta in pausa, solo bonifico (rimettere true per riattivarli)
+  var PP_ON = true;  // false = PayPal e carta in pausa, solo bonifico (rimettere true per riattivarli)
   var PP_CLIENT = "BAARorunpPO0kfGhsDF0_4zeKP3uG0owqLP6XrlI7U9vwP4sjj4nRHrOu2rjwx2hNhpeYUXmPo1EZI0PFo";
   function ppSum(){ var el = document.getElementById("ppSum"); el.innerHTML = "<span class=\"l\">Stai donando</span><span class=\"v\">€ " + fmt(amount) + "</span><span class=\"k\">= " + fmt(amount) + " km del cammino verso Seul</span>"; }
   function startPayPal(){
