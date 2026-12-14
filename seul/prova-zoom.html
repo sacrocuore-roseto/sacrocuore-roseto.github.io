@@ -73,7 +73,7 @@ h2{font-family:var(--font-display);font-weight:700;font-size:20px;margin:0 0 12p
 /* mappa */
 .mapcard{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#B5DCF1,var(--ocean));border:1px solid rgba(60,90,60,.18);box-shadow:0 6px 24px rgba(70,90,60,.12)}
 .map-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.map-scroll svg{display:block;width:100%;min-width:880px;height:auto}.map-scroll{touch-action:pan-x pan-y}.map-scroll.zoomed{overflow:hidden;touch-action:none;cursor:grab}.zoombtn{position:absolute;top:10px;right:10px;z-index:3;display:flex;flex-direction:column;gap:6px}.zoombtn button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#0E1F45;font-size:22px;font-weight:700;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;padding:0}.zoombtn button[hidden]{display:none}
+.map-scroll svg{display:block;width:100%;min-width:880px;height:auto}.map-scroll{touch-action:pan-x pan-y}.map-scroll.zoomed{overflow:hidden;touch-action:none;cursor:grab}.map-scroll.zoomed svg{transform-origin:0 0;will-change:transform}.zoombtn{position:absolute;top:10px;right:10px;z-index:3;display:flex;flex-direction:column;gap:6px}.zoombtn button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#0E1F45;font-size:22px;font-weight:700;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;padding:0}.zoombtn button[hidden]{display:none}
 .city{font-family:"Roboto Condensed","Roboto",sans-serif;font-weight:700;font-size:15px;fill:var(--ink);paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:round}
 .city.far{fill:var(--muted)}
 .trip{position:absolute;left:14px;right:14px;bottom:14px;background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(60,64,67,.25);display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;max-width:560px}
@@ -604,24 +604,38 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     var tr = "translate(" + lastX.toFixed(1) + "," + lastY.toFixed(1) + ") scale(" + k.toFixed(4) + ")";
     marker.setAttribute("transform", tr); pulseG.setAttribute("transform", tr);
   }
-  function view(){
-    if (Z <= 1.01){
+  var ZC = 1, VXC = 0, VYC = 0;
+  function view(keep){
+    svg.style.transform = "";
+    if (Z <= 1.01 && !keep){
       var wasZoomed = sc.classList.contains("zoomed");
       Z = 1; svg.setAttribute("viewBox", "0 0 1000 400"); sc.classList.remove("zoomed");
       if (wasZoomed) sc.scrollLeft = VX * u0();
     } else {
+      if (Z < 1) Z = 1;
       clampV(); sc.classList.add("zoomed"); sc.scrollLeft = 0;
       svg.setAttribute("viewBox", VX.toFixed(2) + " " + VY.toFixed(2) + " " + (1000 / Z).toFixed(2) + " " + (400 / Z).toFixed(2));
     }
+    ZC = Z; VXC = VX; VYC = VY;
     document.getElementById("zReset").hidden = Z <= 1;
     document.getElementById("zOut").disabled = Z <= 1; document.getElementById("zIn").disabled = Z >= ZMAX;
     scaleSymbols();
   }
-  function curVX(){ return Z <= 1 ? sc.scrollLeft / u0() : VX; }
+  var RAF = 0;
+  function preview(){
+    if (Z < 1) Z = 1; clampV();
+    var k = Z / ZC, u = u0() * Z;
+    svg.style.transform = "translate(" + ((VXC - VX) * u).toFixed(2) + "px," + ((VYC - VY) * u).toFixed(2) + "px) scale(" + k.toFixed(4) + ")";
+  }
+  function viewSoon(){ if (!RAF) RAF = requestAnimationFrame(function(){ RAF = 0; preview(); }); }
+  function inizioGesto(){ if (!sc.classList.contains("zoomed")){ VX = curVX(); VY = 0; view(true); } moving(true); }
+  function fineGesto(){ if (RAF){ cancelAnimationFrame(RAF); RAF = 0; } moving(false); view(); }
+  function moving(on){ var f = on ? "none" : "url(#cometa)"; casing.setAttribute("filter", f); backCasing.setAttribute("filter", f); }
+  function curVX(){ return sc.classList.contains("zoomed") ? VX : sc.scrollLeft / u0(); }
   // ingrandisce tenendo fermo il punto (px,py) del riquadro
   function zoomAt(nz, px, py){
     nz = Math.max(1, Math.min(ZMAX, nz));
-    var ux = curVX() + px / (u0() * Z), uy = (Z <= 1 ? 0 : VY) + py / (u0() * Z);
+    var ux = curVX() + px / (u0() * Z), uy = (sc.classList.contains("zoomed") ? VY : 0) + py / (u0() * Z);
     Z = nz; VX = ux - px / (u0() * Z); VY = uy - py / (u0() * Z); view();
   }
   function centerOn(x, y){ VX = x - visW() / 2; VY = y - 200 / Z; view(); }
@@ -861,22 +875,35 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
       asc.forEach(function(x, i){ run += x.importo; x._t = tratto(run); });
       FEED.length = 0;
       d.elenco.forEach(function(x){ FEED.push([x.nome, Math.floor(x.importo), x._t || "", x.dedica, quando(x.data), x.metodo === "Bonifico" ? "" : ""]); });
-      COUNT = d.donazioni; renderFeed(); autoZoom(d.totale); corri(d.totale); requestAnimationFrame(centerMap);
+      COUNT = d.donazioni; renderFeed(); autoZoom(d.totale, function(){ corri(d.totale); });
     }).catch(function(){
       var nt = document.getElementById("nextText"); nt.textContent = "Dati non disponibili in questo momento, riprova tra poco.";
     });
   }
-  if (LIVE) startLive(); else { document.querySelector(".preview-bar").hidden = false; autoZoom(+sim.value); corri(+sim.value); }
+  if (LIVE) startLive(); else { document.querySelector(".preview-bar").hidden = false; autoZoom(+sim.value, function(){ corri(+sim.value); }); }
   requestAnimationFrame(centerMap);
-  function autoZoom(tot){
-    if (!AUTOZOOM || tot >= GOAL) return;
+  function autoZoom(tot, poi){
+    if (!AUTOZOOM || tot >= GOAL || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)){ poi(); return; }
     var ni = 0; while (ni < cum.length && cum[ni] <= tot) ni++; ni = Math.min(ni, GEO.pts.length - 1);
     var xs = [], ys = []; for (var i = 0; i <= ni; i++){ xs.push(GEO.pts[i][0]); ys.push(GEO.pts[i][1]); }
     var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
     var bw = Math.max(x1 - x0, 20) * 1.5, bh = Math.max(y1 - y0, 20) * 1.8;
     var z = Math.min((sc.clientWidth / u0()) / bw, 400 / bh, ZMAX);
-    if (z < 1.3) return;
-    Z = z; centerOn((x0 + x1) / 2, (y0 + y1) / 2);
+    if (z < 1.3){ poi(); return; }
+    // parte dalla mappa intera e si avvicina piano, poi parte la puntina
+    var tx = (x0 + x1) / 2, ty = (y0 + y1) / 2;
+    setTimeout(function(){
+      inizioGesto();
+      var sx = VX + visW() / 2, sy = 200, dur = 1400, t0 = null;
+      function passo(t){
+        if (G || M){ fineGesto(); poi(); return; } // se tocchi la mappa, si ferma
+        if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur); k = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+        Z = Math.pow(z, k); var cx = sx + (tx - sx) * k, cy = sy + (ty - sy) * k;
+        VX = cx - visW() / 2; VY = cy - 200 / Z; preview();
+        if (k < 1) requestAnimationFrame(passo); else { fineGesto(); setTimeout(poi, 150); }
+      }
+      requestAnimationFrame(passo);
+    }, 500);
   }
   // gesti: due dita = zoom, un dito = sposta (solo a mappa ingrandita)
   var G = null;
@@ -884,9 +911,9 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
   sc.addEventListener("touchstart", function(e){
     if (e.touches.length === 2){
       var a = pt(e.touches[0]), b = pt(e.touches[1]), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      G = { pinch: true, d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: Z, ux: curVX() + mx / (u0() * Z), uy: (Z <= 1 ? 0 : VY) + my / (u0() * Z) };
+      inizioGesto(); G = { pinch: true, d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: Z, ux: curVX() + mx / (u0() * Z), uy: VY + my / (u0() * Z) };
     } else if (e.touches.length === 1 && Z > 1){
-      var c = pt(e.touches[0]); G = { pinch: false, x: c.x, y: c.y, vx: VX, vy: VY };
+      var c = pt(e.touches[0]); inizioGesto(); G = { pinch: false, x: c.x, y: c.y, vx: VX, vy: VY };
     } else G = null;
   }, { passive: true });
   sc.addEventListener("touchmove", function(e){
@@ -895,19 +922,19 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
       e.preventDefault();
       var a = pt(e.touches[0]), b = pt(e.touches[1]), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       Z = Math.max(1, Math.min(ZMAX, G.z0 * Math.hypot(a.x - b.x, a.y - b.y) / G.d0));
-      if (Z <= 1.01){ Z = 1; view(); return; }
-      VX = G.ux - mx / (u0() * Z); VY = G.uy - my / (u0() * Z); view();
+      VX = G.ux - mx / (u0() * Z); VY = G.uy - my / (u0() * Z); viewSoon();
     } else if (!G.pinch && e.touches.length === 1 && Z > 1){
       e.preventDefault();
-      var c = pt(e.touches[0]); VX = G.vx - (c.x - G.x) / (u0() * Z); VY = G.vy - (c.y - G.y) / (u0() * Z); view();
+      var c = pt(e.touches[0]); VX = G.vx - (c.x - G.x) / (u0() * Z); VY = G.vy - (c.y - G.y) / (u0() * Z); viewSoon();
     }
   }, { passive: false });
-  sc.addEventListener("touchend", function(e){ if (e.touches.length === 0) G = null; else if (e.touches.length === 1 && Z > 1){ var c = pt(e.touches[0]); G = { pinch: false, x: c.x, y: c.y, vx: VX, vy: VY }; } });
+  sc.addEventListener("touchcancel", function(){ if (G){ G = null; fineGesto(); } });
+  sc.addEventListener("touchend", function(e){ if (e.touches.length === 0){ if (G) fineGesto(); G = null; } else if (e.touches.length === 1 && Z > 1){ var c = pt(e.touches[0]); G = { pinch: false, x: c.x, y: c.y, vx: VX, vy: VY }; } });
   // trascinamento col mouse a mappa ingrandita
   var M = null;
-  sc.addEventListener("mousedown", function(e){ if (Z > 1){ M = { x: e.clientX, y: e.clientY, vx: VX, vy: VY }; e.preventDefault(); } });
-  window.addEventListener("mousemove", function(e){ if (M){ VX = M.vx - (e.clientX - M.x) / (u0() * Z); VY = M.vy - (e.clientY - M.y) / (u0() * Z); view(); } });
-  window.addEventListener("mouseup", function(){ M = null; });
+  sc.addEventListener("mousedown", function(e){ if (Z > 1){ inizioGesto(); M = { x: e.clientX, y: e.clientY, vx: VX, vy: VY }; e.preventDefault(); } });
+  window.addEventListener("mousemove", function(e){ if (M){ VX = M.vx - (e.clientX - M.x) / (u0() * Z); VY = M.vy - (e.clientY - M.y) / (u0() * Z); viewSoon(); } });
+  window.addEventListener("mouseup", function(){ if (M) fineGesto(); M = null; });
   function centro(){ return { x: sc.clientWidth / 2, y: sc.clientHeight / 2 }; }
   document.getElementById("zIn").onclick = function(){ var c = centro(); zoomAt(Z * 1.6, c.x, c.y); };
   document.getElementById("zOut").onclick = function(){ var c = centro(); zoomAt(Z / 1.6, c.x, c.y); if (Z <= 1) centerMap(); };
