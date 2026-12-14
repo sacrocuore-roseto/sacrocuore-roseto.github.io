@@ -190,7 +190,7 @@ h1,h2,.sn{font-family:"Fraunces",Georgia,serif!important}
 .stats{gap:10px}
 .stat{background:#FFFFFF!important;border:0!important;border-top:3px solid var(--oro)!important;border-radius:14px;box-shadow:0 4px 14px rgba(14,33,71,.08)!important;text-align:center}
 .stat dt{color:#6B6F76!important;font-size:11px}
-.stat dd{color:var(--notte);font-family:"Fraunces",Georgia,serif!important}
+.stat dd{color:var(--notte);font-family:"Fraunces",Georgia,serif!important;white-space:nowrap;font-size:clamp(16px,4.3vw,24px)}.stat dd .u{display:block;font-size:.62em;line-height:1.1}
 .intro{background:#FFFDF8!important;border:0!important;border-radius:4px 4px 18px 18px;box-shadow:0 6px 22px rgba(60,45,20,.10)!important;padding:26px 22px!important;font-family:"Fraunces",Georgia,serif;font-size:18px!important;line-height:1.6!important;position:relative;background-image:repeating-linear-gradient(180deg,transparent 0 28.5px,rgba(14,33,71,.06) 28.5px 29.5px)!important}
 .intro::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,var(--notte) 0 14px,var(--oro) 14px 28px);border-radius:4px 4px 0 0}
 .intro b{font-weight:600;color:var(--notte)}
@@ -324,7 +324,7 @@ background:linear-gradient(180deg,rgba(14,33,71,.10) 0%,rgba(14,33,71,.30) 45%,r
   <dl class="stats">
     <div class="stat t-leaf"><dt>Raccolti</dt><dd id="eur">€ 3.640</dd></div>
     <div class="stat t-sky"><dt>Donazioni</dt><dd id="count">98</dd></div>
-    <div class="stat t-sand"><dt id="leftLbl">Mancano a Seul</dt><dd id="left">6.739 km</dd></div>
+    <div class="stat t-sand"><dt id="leftLbl">Mancano a Seul</dt><dd id="left">10.379<span class="u">km</span></dd></div>
   </dl>
 
   <section class="gmg" aria-label="GMG Seul 2027">
@@ -574,12 +574,12 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     var bar = document.getElementById("barFill"), nt = document.getElementById("nextText");
     var leftLbl = document.getElementById("leftLbl"), left = document.getElementById("left");
     if (ritorno <= 0){
-      leftLbl.textContent = "Mancano a Seul"; left.textContent = fmt(GOAL-andata) + " km";
+      leftLbl.textContent = "Mancano a Seul"; left.innerHTML = fmt(GOAL-andata) + '<span class="u">km</span>';
       bar.style.background = ""; bar.style.width = (andata/GOAL*100).toFixed(1) + "%";
       if (andata >= GOAL) nt.innerHTML = "<b>Siamo arrivati a Seul!</b> Ora si torna a Roseto.";
       else nt.innerHTML = "Prossima tappa: <b>" + STOPS[nextIdx][0] + "</b> · mancano " + fmt(cum[nextIdx]-andata) + " km";
     } else {
-      leftLbl.textContent = "Mancano a Roseto"; left.textContent = fmt(GOAL-ritorno) + " km";
+      leftLbl.textContent = "Mancano a Roseto"; left.innerHTML = fmt(GOAL-ritorno) + '<span class="u">km</span>';
       bar.style.background = RETURN_COLOR; bar.style.width = (ritorno/GOAL*100).toFixed(1) + "%";
       if (ritorno >= GOAL) nt.innerHTML = "<b>Andata e ritorno completati!</b> Grazie a tutti.";
       else {
