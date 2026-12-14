@@ -73,7 +73,7 @@ h2{font-family:var(--font-display);font-weight:700;font-size:20px;margin:0 0 12p
 /* mappa */
 .mapcard{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#B5DCF1,var(--ocean));border:1px solid rgba(60,90,60,.18);box-shadow:0 6px 24px rgba(70,90,60,.12)}
 .map-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.map-scroll svg{display:block;width:100%;min-width:880px;height:auto}
+.map-scroll svg{display:block;width:100%;min-width:880px;height:auto}.map-scroll{touch-action:pan-x pan-y}.map-scroll.zoomed{overflow:hidden;touch-action:none;cursor:grab}.map-scroll.zoomed svg{transform-origin:0 0;will-change:transform}.zoombtn{position:absolute;top:10px;right:10px;z-index:3;display:flex;flex-direction:column;gap:6px}.zoombtn button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#0E1F45;font-size:22px;font-weight:700;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;padding:0}.zoombtn button[hidden]{display:none}
 .city{font-family:"Roboto Condensed","Roboto",sans-serif;font-weight:700;font-size:15px;fill:var(--ink);paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:round}
 .city.far{fill:var(--muted)}
 .trip{position:absolute;left:14px;right:14px;bottom:14px;background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(60,64,67,.25);display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;max-width:560px}
@@ -303,6 +303,7 @@ background:linear-gradient(180deg,rgba(14,33,71,.10) 0%,rgba(14,33,71,.30) 45%,r
     </div>
     <p class="sotto">Ogni euro donato è un chilometro del nostro cammino verso la GMG 2027</p>
     <section class="mapcard" aria-label="Mappa del cammino">
+    <div class="zoombtn" id="zoomBtns"><button type="button" id="zIn" aria-label="Ingrandisci la mappa">+</button><button type="button" id="zOut" aria-label="Riduci la mappa">−</button><button type="button" id="zReset" aria-label="Vista intera" hidden>⟲</button></div>
     <div class="map-scroll" id="mapScroll">
       <svg id="map" viewBox="0 0 1000 400" role="img" aria-label="Mappa da Roseto a Seul con la posizione attuale della raccolta"></svg>
     </div>
@@ -480,8 +481,9 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
   function el(tag, a, parent){ var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); (parent||svg).appendChild(e); return e; }
 
   var defs0 = el("defs", {});
+  var SCL = []; function reg(e, at, base){ SCL.push([e, at, base]); return e; }
   // graticola leggera
-  var g = el("g", {stroke:"#FFFFFF", "stroke-width":"0.6", opacity:".08", fill:"none"});
+  var g = reg(el("g", {stroke:"#FFFFFF", "stroke-width":"0.6", opacity:".08", fill:"none"}), "stroke-width", "0.6");
   for (var x=0; x<=1000; x+=62.5) el("line", {x1:x, y1:0, x2:x, y2:400}, g);
   for (var y=0; y<=400; y+=62.5) el("line", {x1:0, y1:y, x2:1000, y2:y}, g);
   var gd = el("linearGradient", {id:"terra", x1:"0", y1:"0", x2:"1", y2:"0"}, defs0);
@@ -495,35 +497,38 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
   el("stop", {offset:"1", "stop-color":"#FFFFFF", "stop-opacity":"0"}, gs);
   el("path", {d:GEO.land, fill:"url(#terra)", stroke:"none"});
   el("path", {d:GEO.land, fill:"url(#nord)", stroke:"none"});
-  el("path", {d:GEO.land, fill:"none", stroke:"#9DB8E8", "stroke-width":"1.2", opacity:".7"});
+  reg(el("path", {d:GEO.land, fill:"none", stroke:"#9DB8E8", "stroke-width":"1.2", opacity:".7"}), "stroke-width", "1.2");
   el("rect", {x:"0", y:"0", width:"1000", height:"400", fill:"url(#luce)"});
-  el("path", {d:GEO.bord, fill:"none", stroke:"#9DB8E8", opacity:".55", "stroke-width":"0.9", "stroke-dasharray":"4 2"});
+  var bordEl = reg(el("path", {d:GEO.bord, fill:"none", stroke:"#9DB8E8", opacity:".55", "stroke-width":"0.9", "stroke-dasharray":"4 2"}), "stroke-width", "0.9"); reg(bordEl, "stroke-dasharray", "4 2");
 
   function ptsToD(a){ return "M" + a.map(function(p){return p[0]+","+p[1];}).join("L"); }
   var full = GEO.segs.reduce(function(acc, s, i){ return acc.concat(i ? s.slice(1) : s); }, []);
-  var halo0 = el("filter", {id:"cometa", x:"-10%", y:"-50%", width:"120%", height:"200%"}, defs0); el("feGaussianBlur", {stdDeviation:"4"}, halo0);
-  el("path", {d:ptsToD(full), fill:"none", stroke:"#FFE9A0", opacity:".6", "stroke-width":"3", "stroke-dasharray":"0.1 9", "stroke-linecap":"round"});
+  var halo0 = el("filter", {id:"cometa", x:"-10%", y:"-50%", width:"120%", height:"200%"}, defs0); reg(el("feGaussianBlur", {stdDeviation:"4"}, halo0), "stdDeviation", "4");
+  var fullEl = reg(el("path", {d:ptsToD(full), fill:"none", stroke:"#FFE9A0", opacity:".6", "stroke-width":"3", "stroke-dasharray":"0.1 9", "stroke-linecap":"round"}), "stroke-width", "3"); reg(fullEl, "stroke-dasharray", "0.1 9");
   var casing = el("path", {d:"", fill:"none", stroke:"#FFD400", opacity:".55", filter:"url(#cometa)", "stroke-width":"12", "stroke-linecap":"round", "stroke-linejoin":"round"});
   var done = el("path", {d:"", fill:"none", stroke:"#FFE033", "stroke-width":"5", "stroke-linecap":"round", "stroke-linejoin":"round"});
   var backCasing = el("path", {d:"", fill:"none", stroke:"#FF9A3D", opacity:".5", filter:"url(#cometa)", "stroke-width":"12", "stroke-linecap":"round", "stroke-linejoin":"round"});
   var back = el("path", {d:"", fill:"none", stroke:RETURN_COLOR, "stroke-width":"4", "stroke-linecap":"round", "stroke-linejoin":"round"});
+  reg(casing, "stroke-width", "12"); reg(done, "stroke-width", "5"); reg(backCasing, "stroke-width", "12"); reg(back, "stroke-width", "4");
 
   var dots = [], labels = [];
   GEO.pts.forEach(function(p, i){
     var big = i===0 || i===GEO.pts.length-1;
-    dots.push(el("circle", {cx:p[0], cy:p[1], r: big ? 7 : 5, fill:"#13285A", stroke:"#FFE9A0", "stroke-width":"2.5"}));
+    var dot = el("circle", {cx:p[0], cy:p[1], r: big ? 7 : 5, fill:"#13285A", stroke:"#FFE9A0", "stroke-width":"2.5"}); dots.push(dot);
+    reg(dot, "r", String(big ? 7 : 5)); reg(dot, "stroke-width", "2.5");
     var s = STOPS[i];
     var t = el("text", {x:p[0]+s[1], y:p[1]+s[2], "text-anchor":s[3], class:"city"});
-    t.textContent = s[0]; labels.push(t);
+    t.textContent = s[0]; labels.push(t); t._p = p; t._s = s;
   });
-  var pulse = el("circle", {r:"10", fill:"var(--pin)", opacity:".4", class:"pulse"});
+  var pulseG = el("g", {}); var pulse = el("circle", {r:"10", cx:"0", cy:"0", fill:"var(--pin)", opacity:".4", class:"pulse"}, pulseG);
   el("animate", {attributeName:"r", values:"9;22;9", dur:"2.2s", repeatCount:"indefinite"}, pulse);
   el("animate", {attributeName:"opacity", values:".5;0;.5", dur:"2.2s", repeatCount:"indefinite"}, pulse);
   var marker = el("g", {});
   el("path", {d:"M0,0 C-3,-7 -11,-12 -11,-21 A11,11 0 1 1 11,-21 C11,-12 3,-7 0,0 Z", fill:"var(--pin)", stroke:"#B3261E", "stroke-width":"1"}, marker);
   el("circle", {cx:"0", cy:"-21", r:"4.2", fill:"#7A1A13"}, marker);
 
-  var lastX = 0, COUNT = null, ANIM = 0;
+  var lastX = 0, lastY = 200, COUNT = null, ANIM = 0;
+  var Z = 1, VX = 0, VY = 0, ZMAX = 6, AUTOZOOM = !/[?&]auto=0/.test(location.search);
   function corri(to){
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ update(to); return; }
     var t0 = null, id = ++ANIM, dur = Math.min(3600, 1600 + to / 5);
@@ -556,12 +561,12 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
       back.setAttribute("d", ptsToD(backTrail)); backCasing.setAttribute("d", ptsToD(backTrail));
       cx = bk.x; cy = bk.y;
     } else { back.setAttribute("d", ""); backCasing.setAttribute("d", ""); }
-    marker.setAttribute("transform", "translate(" + cx.toFixed(1) + "," + cy.toFixed(1) + ")");
-    pulse.setAttribute("cx", cx); pulse.setAttribute("cy", cy);
+    var tr = "translate(" + cx.toFixed(1) + "," + cy.toFixed(1) + ") scale(" + (1/Z).toFixed(4) + ")";
+    marker.setAttribute("transform", tr); pulseG.setAttribute("transform", tr);
     var nextIdx = 0; while (nextIdx < cum.length && cum[nextIdx] <= andata) nextIdx++;
     dots.forEach(function(d, i){ d.setAttribute("fill", cum[i] <= andata ? "#FFE033" : "#13285A"); });
     labels.forEach(function(t, i){ t.setAttribute("class", cum[i] <= andata || i === nextIdx ? "city" : "city far"); });
-    lastX = cx;
+    lastX = cx; lastY = cy;
 
     raised = Math.round(raised); document.getElementById("kmNow").textContent = fmt(raised);
     document.getElementById("eur").textContent = "€ " + fmt(raised);
@@ -585,8 +590,61 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     renderStops(andata);
   }
 
+  var sc = document.getElementById("mapScroll");
+  function u0(){ return (svg.clientWidth || 1000) / 1000; }
+  function visW(){ return sc.clientWidth / (u0() * Z); }
+  function clampV(){
+    VX = Math.max(0, Math.min(VX, 1000 - visW())); if (1000 - visW() < 0) VX = 0;
+    VY = Math.max(0, Math.min(VY, 400 - 400 / Z));
+  }
+  function scaleSymbols(){
+    var k = 1 / Z;
+    SCL.forEach(function(it){ it[0].setAttribute(it[1], String(it[2]).split(" ").map(function(v){ return (+v * k).toFixed(3); }).join(" ")); });
+    labels.forEach(function(t){ t.setAttribute("x", t._p[0] + t._s[1] * k); t.setAttribute("y", t._p[1] + t._s[2] * k); t.style.fontSize = (15 * k) + "px"; t.style.strokeWidth = (4 * k) + "px"; });
+    var tr = "translate(" + lastX.toFixed(1) + "," + lastY.toFixed(1) + ") scale(" + k.toFixed(4) + ")";
+    marker.setAttribute("transform", tr); pulseG.setAttribute("transform", tr);
+  }
+  var ZC = 1, VXC = 0, VYC = 0;
+  function view(keep){
+    svg.style.transform = "";
+    if (Z <= 1.01 && !keep){
+      var wasZoomed = sc.classList.contains("zoomed");
+      Z = 1; svg.setAttribute("viewBox", "0 0 1000 400"); sc.classList.remove("zoomed");
+      if (wasZoomed) sc.scrollLeft = VX * u0();
+    } else {
+      if (Z < 1) Z = 1;
+      clampV(); sc.classList.add("zoomed"); sc.scrollLeft = 0;
+      svg.setAttribute("viewBox", VX.toFixed(2) + " " + VY.toFixed(2) + " " + (1000 / Z).toFixed(2) + " " + (400 / Z).toFixed(2));
+    }
+    ZC = Z; VXC = VX; VYC = VY;
+    document.getElementById("zReset").hidden = Z <= 1;
+    document.getElementById("zOut").disabled = Z <= 1; document.getElementById("zIn").disabled = Z >= ZMAX;
+    scaleSymbols();
+  }
+  var RAF = 0;
+  function preview(){
+    if (Z < 1) Z = 1; clampV();
+    var k = Z / ZC, u = u0() * Z;
+    svg.style.transform = "translate(" + ((VXC - VX) * u).toFixed(2) + "px," + ((VYC - VY) * u).toFixed(2) + "px) scale(" + k.toFixed(4) + ")";
+  }
+  function viewSoon(){ if (!RAF) RAF = requestAnimationFrame(function(){ RAF = 0; preview(); }); }
+  function inizioGesto(){ if (!sc.classList.contains("zoomed")){ VX = curVX(); VY = 0; view(true); } moving(true); }
+  function fineGesto(){ if (RAF){ cancelAnimationFrame(RAF); RAF = 0; } moving(false); view(); }
+  function moving(on){ var f = on ? "none" : "url(#cometa)"; casing.setAttribute("filter", f); backCasing.setAttribute("filter", f); }
+  function curVX(){ return sc.classList.contains("zoomed") ? VX : sc.scrollLeft / u0(); }
+  // ingrandisce tenendo fermo il punto (px,py) del riquadro
+  function zoomAt(nz, px, py){
+    nz = Math.max(1, Math.min(ZMAX, nz));
+    var ux = curVX() + px / (u0() * Z), uy = (sc.classList.contains("zoomed") ? VY : 0) + py / (u0() * Z);
+    Z = nz; VX = ux - px / (u0() * Z); VY = uy - py / (u0() * Z); view();
+  }
+  function centerOn(x, y){ VX = x - visW() / 2; VY = y - 200 / Z; view(); }
   function centerMap(){
-    var sc = document.getElementById("mapScroll");
+    if (Z > 1){
+      var m = visW() * 0.12;
+      if (lastX < VX + m || lastX > VX + visW() - m || lastY < VY + 20 / Z || lastY > VY + 400 / Z - 20 / Z) centerOn(lastX, lastY);
+      return;
+    }
     if (sc.scrollWidth <= sc.clientWidth) return;
     var scale = svg.clientWidth / 1000;
     sc.scrollLeft = Math.max(0, lastX*scale - sc.clientWidth/2);
@@ -817,14 +875,72 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
       asc.forEach(function(x, i){ run += x.importo; x._t = tratto(run); });
       FEED.length = 0;
       d.elenco.forEach(function(x){ FEED.push([x.nome, Math.floor(x.importo), x._t || "", x.dedica, quando(x.data), x.metodo === "Bonifico" ? "" : ""]); });
-      COUNT = d.donazioni; renderFeed(); corri(d.totale); requestAnimationFrame(centerMap);
+      COUNT = d.donazioni; renderFeed(); autoZoom(d.totale, function(){ corri(d.totale); });
     }).catch(function(){
       var nt = document.getElementById("nextText"); nt.textContent = "Dati non disponibili in questo momento, riprova tra poco.";
     });
   }
-  if (LIVE) startLive(); else { document.querySelector(".preview-bar").hidden = false; corri(+sim.value); }
+  if (LIVE) startLive(); else { document.querySelector(".preview-bar").hidden = false; autoZoom(+sim.value, function(){ corri(+sim.value); }); }
   requestAnimationFrame(centerMap);
-  window.addEventListener("resize", centerMap);
+  function autoZoom(tot, poi){
+    if (!AUTOZOOM || tot >= GOAL || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)){ poi(); return; }
+    var ni = 0; while (ni < cum.length && cum[ni] <= tot) ni++; ni = Math.min(ni, GEO.pts.length - 1);
+    var xs = [], ys = []; for (var i = 0; i <= ni; i++){ xs.push(GEO.pts[i][0]); ys.push(GEO.pts[i][1]); }
+    var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
+    var bw = Math.max(x1 - x0, 20) * 1.5, bh = Math.max(y1 - y0, 20) * 1.8;
+    var z = Math.min((sc.clientWidth / u0()) / bw, 400 / bh, ZMAX);
+    if (z < 1.3){ poi(); return; }
+    // parte dalla mappa intera e si avvicina piano, poi parte la puntina
+    var tx = (x0 + x1) / 2, ty = (y0 + y1) / 2;
+    setTimeout(function(){
+      inizioGesto();
+      var sx = VX + visW() / 2, sy = 200, dur = 1400, t0 = null;
+      function passo(t){
+        if (G || M){ fineGesto(); poi(); return; } // se tocchi la mappa, si ferma
+        if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur); k = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+        Z = Math.pow(z, k); var cx = sx + (tx - sx) * k, cy = sy + (ty - sy) * k;
+        VX = cx - visW() / 2; VY = cy - 200 / Z; preview();
+        if (k < 1) requestAnimationFrame(passo); else { fineGesto(); setTimeout(poi, 150); }
+      }
+      requestAnimationFrame(passo);
+    }, 500);
+  }
+  // gesti: due dita = zoom, un dito = sposta (solo a mappa ingrandita)
+  var G = null;
+  function pt(t){ var r = sc.getBoundingClientRect(); return { x: t.clientX - r.left, y: t.clientY - r.top }; }
+  sc.addEventListener("touchstart", function(e){
+    if (e.touches.length === 2){
+      var a = pt(e.touches[0]), b = pt(e.touches[1]), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      inizioGesto(); G = { pinch: true, d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: Z, ux: curVX() + mx / (u0() * Z), uy: VY + my / (u0() * Z) };
+    } else if (e.touches.length === 1 && Z > 1){
+      var c = pt(e.touches[0]); inizioGesto(); G = { pinch: false, x: c.x, y: c.y, vx: VX, vy: VY };
+    } else G = null;
+  }, { passive: true });
+  sc.addEventListener("touchmove", function(e){
+    if (!G) return;
+    if (G.pinch && e.touches.length === 2){
+      e.preventDefault();
+      var a = pt(e.touches[0]), b = pt(e.touches[1]), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      Z = Math.max(1, Math.min(ZMAX, G.z0 * Math.hypot(a.x - b.x, a.y - b.y) / G.d0));
+      VX = G.ux - mx / (u0() * Z); VY = G.uy - my / (u0() * Z); viewSoon();
+    } else if (!G.pinch && e.touches.length === 1 && Z > 1){
+      e.preventDefault();
+      var c = pt(e.touches[0]); VX = G.vx - (c.x - G.x) / (u0() * Z); VY = G.vy - (c.y - G.y) / (u0() * Z); viewSoon();
+    }
+  }, { passive: false });
+  sc.addEventListener("touchcancel", function(){ if (G){ G = null; fineGesto(); } });
+  sc.addEventListener("touchend", function(e){ if (e.touches.length === 0){ if (G) fineGesto(); G = null; } else if (e.touches.length === 1 && Z > 1){ var c = pt(e.touches[0]); G = { pinch: false, x: c.x, y: c.y, vx: VX, vy: VY }; } });
+  // trascinamento col mouse a mappa ingrandita
+  var M = null;
+  sc.addEventListener("mousedown", function(e){ if (Z > 1){ inizioGesto(); M = { x: e.clientX, y: e.clientY, vx: VX, vy: VY }; e.preventDefault(); } });
+  window.addEventListener("mousemove", function(e){ if (M){ VX = M.vx - (e.clientX - M.x) / (u0() * Z); VY = M.vy - (e.clientY - M.y) / (u0() * Z); viewSoon(); } });
+  window.addEventListener("mouseup", function(){ if (M) fineGesto(); M = null; });
+  function centro(){ return { x: sc.clientWidth / 2, y: sc.clientHeight / 2 }; }
+  document.getElementById("zIn").onclick = function(){ var c = centro(); zoomAt(Z * 1.6, c.x, c.y); };
+  document.getElementById("zOut").onclick = function(){ var c = centro(); zoomAt(Z / 1.6, c.x, c.y); if (Z <= 1) centerMap(); };
+  document.getElementById("zReset").onclick = function(){ Z = 1; view(); centerMap(); };
+  view();
+  window.addEventListener("resize", function(){ view(); centerMap(); });
 })();
 </script>
 <script>(function(){var c=document.getElementById("cta"),f=document.getElementById("donaForm");if(!c||!f)return;c.classList.add("off");var t=0;function chk(){t=0;c.classList.toggle("off",f.getBoundingClientRect().bottom>0);}addEventListener("scroll",function(){if(!t)t=requestAnimationFrame(chk);},{passive:true});addEventListener("resize",chk);chk();c.addEventListener("click",function(e){var h=document.getElementById("donaTitle");if(!h)return;e.preventDefault();var rid=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:h.getBoundingClientRect().top+scrollY-16,behavior:rid?"auto":"smooth"});});})();</script>
