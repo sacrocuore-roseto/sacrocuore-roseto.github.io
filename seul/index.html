@@ -936,9 +936,25 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
   window.addEventListener("mousemove", function(e){ if (M){ VX = M.vx - (e.clientX - M.x) / (u0() * Z); VY = M.vy - (e.clientY - M.y) / (u0() * Z); viewSoon(); } });
   window.addEventListener("mouseup", function(){ if (M) fineGesto(); M = null; });
   function centro(){ return { x: sc.clientWidth / 2, y: sc.clientHeight / 2 }; }
-  document.getElementById("zIn").onclick = function(){ var c = centro(); zoomAt(Z * 1.6, c.x, c.y); };
-  document.getElementById("zOut").onclick = function(){ var c = centro(); zoomAt(Z / 1.6, c.x, c.y); if (Z <= 1) centerMap(); };
-  document.getElementById("zReset").onclick = function(){ Z = 1; view(); centerMap(); };
+  // i tasti + e − ingrandiscono verso la puntina, con un movimento morbido
+  var VOLO = 0;
+  function vola(zt, tx, ty, dur, poi){
+    zt = Math.max(1, Math.min(ZMAX, zt));
+    var id = ++VOLO; inizioGesto();
+    var z0 = Z, sx = VX + visW() / 2, sy = VY + 200 / Z, t0 = null;
+    function passo(t){
+      if (id !== VOLO) return;
+      if (G || M){ fineGesto(); return; }
+      if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3);
+      Z = z0 * Math.pow(zt / z0, k);
+      VX = sx + (tx - sx) * k - visW() / 2; VY = sy + (ty - sy) * k - 200 / Z; preview();
+      if (k < 1) requestAnimationFrame(passo); else { fineGesto(); if (poi) poi(); }
+    }
+    requestAnimationFrame(passo);
+  }
+  document.getElementById("zIn").onclick = function(){ vola(Z * 1.6, lastX, lastY - 10, 450); };
+  document.getElementById("zOut").onclick = function(){ vola(Z / 1.6, lastX, lastY - 10, 450, function(){ if (Z <= 1) centerMap(); }); };
+  document.getElementById("zReset").onclick = function(){ VOLO++; Z = 1; view(); centerMap(); };
   view();
   window.addEventListener("resize", function(){ view(); centerMap(); });
 })();
