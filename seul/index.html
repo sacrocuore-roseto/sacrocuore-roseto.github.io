@@ -255,10 +255,11 @@ footer{color:#6B6F76!important;padding-bottom:70px}
 .iban .iban-hint{display:block;font-size:12px;color:#6B6F76}.iban .mail-box{margin-top:12px}
 .notice.ask{background:#FFFDF6;border:1px solid #EADFC3;text-align:center}.notice.ask p{margin:0 0 10px;font-size:14px;color:var(--ink)}.ask-row{display:flex;gap:10px}.ask-row .link-btn{flex:1;padding:10px;font-size:14px;border-radius:10px;background:#FFFFFF}#askSi{background:var(--notte);color:#FFFFFF;border-color:var(--notte)}
 .pp-fake{width:100%;height:48px;border:0;border-radius:24px;cursor:pointer;font:600 15px Arial,sans-serif;display:flex;align-items:center;justify-content:center}.pp-fake-y{background:#FFC439;color:#003087}.pp-fake-y i{font:italic 800 20px Arial,sans-serif}.pp-fake-b{background:#2C2E2F;color:#FFFFFF}
-.ask-bg{position:fixed;inset:0;z-index:2147483647;background:rgba(14,33,71,.55);display:flex;align-items:center;justify-content:center;padding:20px;animation:askIn .2s ease}
+.ask-bg{position:fixed;inset:0;overflow-y:auto;z-index:2147483647;background:rgba(14,33,71,.55);display:flex;align-items:center;justify-content:center;padding:20px;animation:askIn .2s ease}
 .ask-card{background:#FFFDF6;border:3px solid var(--oro);border-radius:20px;max-width:380px;width:100%;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .ask-ic{font-size:34px;line-height:1}.ask-card h3{margin:8px 0 6px;font:800 22px/1.2 "Fraunces",Georgia,serif;color:var(--notte)}
 .ask-card p{margin:0 0 16px;font-size:14px;color:#4A4E55}
+.ask-card textarea,.ask-card input[type=text]{display:block;width:100%;box-sizing:border-box;border:1.5px solid #D8CFB8;border-radius:12px;padding:11px 12px;font:16px var(--font-body);background:#FFFFFF;color:var(--notte);margin-top:8px}.ask-card textarea{min-height:76px;resize:none}#nome::placeholder,.ask-nome::placeholder{font-size:13.5px;letter-spacing:-.1px}.ask-card .ask-nome,#nome{padding-left:10px;padding-right:6px}.ask-bg{padding:12px}.ask-card{padding-left:14px;padding-right:14px}
 .ask-card button{display:block;width:100%;border-radius:12px;padding:13px;font:700 16px var(--font-body);cursor:pointer;margin-top:10px}
 .ask-si{background:var(--notte);color:#FFFFFF;border:0}.ask-no{background:#FFFFFF;color:var(--notte);border:1.5px solid #D8CFB8}
 @keyframes askIn{from{opacity:0}to{opacity:1}}
@@ -369,13 +370,13 @@ background:linear-gradient(180deg,rgba(14,33,71,.10) 0%,rgba(14,33,71,.30) 45%,r
           <input id="importo" type="number" min="1" step="1" inputmode="numeric" placeholder="es. 15">
         </div>
         <div class="field">
-          <label for="nome">Nome sulla mappa <span class="hint">(facoltativo)</span></label>
-          <input id="nome" type="text" maxlength="40" placeholder="es. Famiglia Rossi">
-          <span class="hint">Quello che scrivi qui comparirà sulla mappa. Se lo lasci vuoto, la donazione resterà anonima.</span>
-        </div>
-        <div class="field">
           <label for="dedica">Lascia un messaggio ai ragazzi <span class="hint">(facoltativo)</span></label>
           <textarea id="dedica" maxlength="120" placeholder="I ragazzi leggeranno ogni dedica prima di partire 💛"></textarea>
+        </div>
+        <div class="field">
+          <label for="nome">✍️ Firma la tua dedica <span class="hint">(facoltativo)</span></label>
+          <input id="nome" type="text" maxlength="40" placeholder="Firma o lascia vuoto per restare anonimo" autocomplete="name">
+          <span class="hint">Il nome comparirà sulla mappa e nelle cartoline del cammino.</span>
         </div>
         <div class="pay">
           <button class="btn" id="donaBtn" type="submit" value="PayPal">Dona € 25 con PayPal</button>
@@ -731,12 +732,16 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     box.hidden = false;
   });
   var dedicaChiesta = false;
-  function chiediDedica(){
+    function chiediDedica(){
     var t = document.getElementById("dedica"), box = document.getElementById("donaNotice");
-    if (dedicaChiesta || t.value.trim()) return false;
+    var nIn = document.getElementById("nome");
+    if (dedicaChiesta || (t.value.trim() && nIn.value.trim())) return false;
     dedicaChiesta = true;
     var m = document.createElement("div"); m.className = "ask-bg"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
-    m.innerHTML = '<div class="ask-card"><div class="ask-ic">💛</div><h3>Vuoi lasciare una dedica ai ragazzi?</h3><p>La leggeranno prima di partire per Seul. Non è obbligatoria.</p><button type="button" class="ask-si">✍️ Scrivo una dedica</button><button type="button" class="ask-no">Continua senza dedica</button></div>';
+    m.innerHTML = '<div class="ask-card"><div class="ask-ic">💛</div><h3>Vuoi lasciare una dedica ai ragazzi?</h3><p>La leggeranno prima di partire per Seul. Non è obbligatoria.</p>'
+      + '<textarea class="ask-ded" maxlength="120" placeholder="Scrivi qui il tuo messaggio 💛"></textarea>'
+      + '<input class="ask-nome" type="text" maxlength="40" placeholder="Firma o lascia vuoto per restare anonimo" autocomplete="name">'
+      + '<button type="button" class="ask-si">Continua</button><button type="button" class="ask-no">Continua senza dedica</button></div>';
     document.body.appendChild(m); document.body.classList.add("ask-open");
     // il gesto "indietro" del telefono chiude la finestra invece di uscire dalla pagina
     try { history.pushState({ askDedica: 1 }, ""); } catch (x) {}
@@ -749,8 +754,21 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
       m.remove(); document.body.classList.remove("ask-open");
       if (!daIndietro && history.state && history.state.askDedica) { try { history.back(); } catch (x) {} }
     }
-    m.querySelector(".ask-si").onclick = function(){ chiudi(); t.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(function(){ t.focus(); }, 400); };
+    var mD = m.querySelector(".ask-ded"), mN = m.querySelector(".ask-nome");
+    mD.value = t.value; mN.value = nIn.value;
+    function avanti(msg){
+      chiudi();
+      box.className = "notice go"; box.hidden = false;
+      box.textContent = msg;
+      var pp = document.getElementById("ppButtons"); (pp.hidden ? btn : pp).scrollIntoView({ block: "center", behavior: "smooth" });
+      box.classList.remove("pulse"); void box.offsetWidth; box.classList.add("pulse");
+    }
+    m.querySelector(".ask-si").onclick = function(){
+      t.value = mD.value.trim(); nIn.value = mN.value.trim();
+      avanti(t.value ? "👇 Grazie per la dedica! Clicca di nuovo per donare." : "👇 Perfetto! Clicca di nuovo per donare.");
+    };
     m.querySelector(".ask-no").onclick = function(){
+      nIn.value = mN.value.trim();
       chiudi();
       box.className = "notice go"; box.hidden = false;
       box.textContent = "👇 Ok, continuiamo senza dedica! Clicca di nuovo per donare.";
