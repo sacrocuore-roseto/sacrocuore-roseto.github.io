@@ -531,7 +531,7 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
   var Z = 1, VX = 0, VY = 0, ZMAX = 6, AUTOZOOM = false; // zoom automatico all'apertura disattivato
   function corri(to){
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ update(to); return; }
-    var t0 = null, id = ++ANIM, dur = Math.min(3600, 1600 + to / 5);
+    var t0 = null, id = ++ANIM, dur = Math.min(5000, 2400 + to / 4);
     function step(t){ if (id !== ANIM) return; if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); update(to * k); if (k < 1) requestAnimationFrame(step); else requestAnimationFrame(centerMap); }
     requestAnimationFrame(step);
   }
