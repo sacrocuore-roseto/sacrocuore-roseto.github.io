@@ -197,6 +197,8 @@ h1,h2,.sn{font-family:"Fraunces",Georgia,serif!important}
 .intro .firma{text-align:right;font-style:italic;color:var(--notte);margin-top:14px!important}
 .intro .grazie{font-size:15px;color:#6B6F76;text-align:right}
 .panel{background:#FFFFFF!important;border:0!important;border-radius:18px;box-shadow:0 6px 22px rgba(14,33,71,.08)!important}
+.az-int{margin:12px 0 14px;color:#4A4E55;font-size:15px}.az-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:620px){.az-grid{grid-template-columns:repeat(3,1fr)}}.az-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#FFFDF6;border:1px solid #F0E6C8;border-radius:14px;padding:14px 10px;text-align:center;text-decoration:none;color:var(--notte);min-height:120px}.az-card img{max-width:100%;max-height:64px;object-fit:contain}.az-card b{font-size:14px;line-height:1.25}.az-ph{width:100%;height:64px;border:2px dashed #D8CFB8;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#9A8F72;font-size:13px}.az-grid.az-uno{grid-template-columns:1fr}.az-vuota{min-height:110px;background:#FFFDF6}.az-vuota .az-ph{height:80px;font-size:15px;font-weight:600}
+.az-inv{margin:16px 0 0;font-size:14px;color:#4A4E55;text-align:center}.az-inv a{color:var(--notte);font-weight:700}
 .panel h2{font-size:24px;color:var(--notte);border-bottom:2px solid #F0E6C8!important;padding-bottom:10px}
 .chip[aria-pressed="true"],.btn{background:var(--notte)!important;border-color:var(--notte)!important;color:#FFFFFF}
 .btn{font-size:17px;box-shadow:0 6px 16px rgba(14,33,71,.25)}
@@ -435,6 +437,12 @@ background:linear-gradient(180deg,rgba(14,33,71,.10) 0%,rgba(14,33,71,.30) 45%,r
         <li>Entro qualche ora il tuo tratto compare sulla mappa, col tuo nome o come anonimo.</li>
         <li>Tutto il ricavato alleggerisce la quota del pellegrinaggio per ogni ragazzo.</li>
       </ol>
+    </section>
+    <section class="panel t-sky" id="aziende" aria-labelledby="azTitle" hidden>
+      <h2 id="azTitle">Grazie alle aziende che ci sostengono</h2>
+      <p class="az-int">Queste attività di Roseto e dintorni hanno scelto di accompagnare i nostri ragazzi fino a Seul. Grazie di cuore! 💛</p>
+      <div class="az-grid" id="azGrid"></div>
+      <p class="az-inv">Anche la tua azienda vuole sostenere il cammino? Scrivici a <a href="mailto:darosetoaseul@gmail.com">darosetoaseul@gmail.com</a></p>
     </section>
   </div>
 
@@ -778,6 +786,35 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     m.addEventListener("click", function(e){ if (e.target === m) chiudi(); });
     return true;
   }
+  // AZIENDE CHE CI SOSTENGONO: aggiungere qui chi ha donato e ci ha mandato il logo
+  // (file del logo nella cartella seul/loghi/). Finché l'elenco è vuoto la sezione non si vede.
+  var AZIENDE = [
+    // { nome: "Nome Azienda", logo: "loghi/nome-azienda.png", sito: "https://..." },
+  ];
+  (function(){
+    var lista = AZIENDE;
+    if (/[?&]anteprima-aziende=1/.test(location.search)) lista = [{ nome: "Nome azienda 1" }, { nome: "Nome azienda 2" }, { nome: "Nome azienda 3" }, { nome: "Nome azienda 4" }];
+    var g = document.getElementById("azGrid");
+    if (!lista.length){
+      // nessuna azienda ancora: sezione visibile come invito
+      document.getElementById("azTitle").textContent = "Le aziende che ci sostengono";
+      document.querySelector("#aziende .az-int").textContent = "Questo spazio è dedicato alle attività di Roseto e dei paesi vicini che vorranno accompagnare i nostri ragazzi fino a Seul. Con qualsiasi donazione, il logo della tua azienda comparirà qui, come ringraziamento. 💛";
+      var v = document.createElement("div"); v.className = "az-card az-vuota";
+      v.innerHTML = '<span class="az-ph">Il logo della tua azienda qui</span>';
+      g.appendChild(v); g.classList.add("az-uno");
+      document.getElementById("aziende").hidden = false;
+      return;
+    }
+    lista.forEach(function(a){
+      var c = document.createElement(a.sito ? "a" : "div"); c.className = "az-card";
+      if (a.sito){ c.href = a.sito; c.target = "_blank"; c.rel = "noopener"; }
+      if (a.logo){ var i = document.createElement("img"); i.src = a.logo; i.alt = "Logo " + a.nome; i.loading = "lazy"; c.appendChild(i); }
+      else { var ph = document.createElement("span"); ph.className = "az-ph"; ph.textContent = "Logo"; c.appendChild(ph); }
+      var b = document.createElement("b"); b.textContent = a.nome; c.appendChild(b);
+      g.appendChild(c);
+    });
+    document.getElementById("aziende").hidden = false;
+  })();
   // "scudo" trasparente sopra i pulsanti PayPal: la finestrella della dedica compare prima
   // che PayPal apra la sua schermata (evita lo schermo nero che si apre e si richiude)
   function guardie(){
