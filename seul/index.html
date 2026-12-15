@@ -197,8 +197,9 @@ h1,h2,.sn{font-family:"Fraunces",Georgia,serif!important}
 .intro .firma{text-align:right;font-style:italic;color:var(--notte);margin-top:14px!important}
 .intro .grazie{font-size:15px;color:#6B6F76;text-align:right}
 .panel{background:#FFFFFF!important;border:0!important;border-radius:18px;box-shadow:0 6px 22px rgba(14,33,71,.08)!important}
-.az-int{margin:12px 0 14px;color:#4A4E55;font-size:15px}.az-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:620px){.az-grid{grid-template-columns:repeat(3,1fr)}}.az-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#FFFDF6;border:1px solid #F0E6C8;border-radius:14px;padding:14px 10px;text-align:center;text-decoration:none;color:var(--notte);min-height:120px}.az-card img{max-width:100%;max-height:64px;object-fit:contain}.az-card b{font-size:14px;line-height:1.25}.az-ph{width:100%;height:64px;border:2px dashed #D8CFB8;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#9A8F72;font-size:13px}.az-grid.az-uno{grid-template-columns:1fr}.az-vuota{min-height:110px;background:#FFFDF6}.az-vuota .az-ph{height:80px;font-size:15px;font-weight:600}
-.az-inv{margin:16px 0 0;font-size:14px;color:#4A4E55;text-align:center}.az-inv a{color:var(--notte);font-weight:700}
+.az-int{margin:12px 0 14px;color:#4A4E55;font-size:15px}.az-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:620px){.az-grid{grid-template-columns:repeat(3,1fr)}}.az-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#FFFDF6;border:1px solid #F0E6C8;border-radius:14px;padding:14px 10px;text-align:center;text-decoration:none;color:var(--notte);min-height:120px}.az-card img{max-width:100%;max-height:64px;object-fit:contain}.az-card b{font-size:14px;line-height:1.25}.az-ph{width:100%;height:64px;border:2px dashed #D8CFB8;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#9A8F72;font-size:13px}.az-call{display:inline-block;color:var(--pin);font-weight:800;font-size:17px;line-height:1.3;margin-bottom:4px}.az-pulsa .az-call{animation:azPulse 1.1s ease-in-out 2}.az-pulsa .az-vuota{animation:azBordo 1.1s ease-in-out 2}@keyframes azPulse{50%{transform:scale(1.07)}}@keyframes azBordo{50%{box-shadow:0 0 0 6px rgba(234,67,53,.22);border-color:var(--pin)}}@media (prefers-reduced-motion:reduce){.az-pulsa .az-call,.az-pulsa .az-vuota{animation:none}}
+.az-grid.az-uno{grid-template-columns:1fr}.az-vuota{min-height:110px;background:#FFFDF6}.az-vuota .az-ph{height:80px;font-size:15px;font-weight:600}
+.az-inv{margin:16px 0 0;font-size:14px;color:#4A4E55;text-align:center}.az-inv a{color:var(--notte);font-weight:700;word-break:break-all}
 .panel h2{font-size:24px;color:var(--notte);border-bottom:2px solid #F0E6C8!important;padding-bottom:10px}
 .chip[aria-pressed="true"],.btn{background:var(--notte)!important;border-color:var(--notte)!important;color:#FFFFFF}
 .btn{font-size:17px;box-shadow:0 6px 16px rgba(14,33,71,.25)}
@@ -442,7 +443,7 @@ background:linear-gradient(180deg,rgba(14,33,71,.10) 0%,rgba(14,33,71,.30) 45%,r
       <h2 id="azTitle">Grazie alle aziende che ci sostengono</h2>
       <p class="az-int">Queste attività di Roseto e dintorni hanno scelto di accompagnare i nostri ragazzi fino a Seul. Grazie di cuore! 💛</p>
       <div class="az-grid" id="azGrid"></div>
-      <p class="az-inv">Anche la tua azienda vuole sostenere il cammino? Scrivici a <a href="mailto:darosetoaseul@gmail.com">darosetoaseul@gmail.com</a></p>
+      <p class="az-inv"><strong class="az-call">Anche la tua azienda vuole sostenere il cammino?</strong><br>Scrivici a<br><a href="mailto:darosetoaseul@gmail.com">darosetoaseul@gmail.com</a><br>oppure alla parrocchia:<br><a href="mailto:parrocchiasacrocuoreroseto@gmail.com">parrocchiasacrocuoreroseto@gmail.com</a></p>
     </section>
   </div>
 
@@ -802,7 +803,16 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
       var v = document.createElement("div"); v.className = "az-card az-vuota";
       v.innerHTML = '<span class="az-ph">Il logo della tua azienda qui</span>';
       g.appendChild(v); g.classList.add("az-uno");
-      document.getElementById("aziende").hidden = false;
+      var sez = document.getElementById("aziende");
+      sez.hidden = false;
+      // link diretto alla sezione (…/seul/#aziende): ci arriva anche se la sezione compare dopo il caricamento
+      if (location.hash === "#aziende") setTimeout(function(){ sez.scrollIntoView({ block: "start" }); }, 600);
+      if ("IntersectionObserver" in window){
+        var io = new IntersectionObserver(function(en){
+          if (en[0].isIntersecting){ sez.classList.add("az-pulsa"); io.disconnect(); }
+        }, { threshold: 0.6 });
+        io.observe(sez);
+      }
       return;
     }
     lista.forEach(function(a){
