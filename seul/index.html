@@ -2,6 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<script>/* link …/seul/#aziende: tolgo l'ancora prima che il browser salti giù, poi la pagina scorre piano dall'alto */
+if(location.hash==="#aziende"){window.__vaiAziende=1;try{history.scrollRestoration="manual";history.replaceState(null,"",location.pathname+location.search)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Da Roseto a Seul · Parrocchia Sacro Cuore</title>
 <meta name="description" content="Verso la GMG di Seul 2027: ogni euro donato è un chilometro di cammino per i giovani della Parrocchia Sacro Cuore di Roseto degli Abruzzi.">
@@ -805,8 +807,7 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
       g.appendChild(v); g.classList.add("az-uno");
       var sez = document.getElementById("aziende");
       sez.hidden = false;
-      // link diretto alla sezione (…/seul/#aziende): ci arriva anche se la sezione compare dopo il caricamento
-      if (location.hash === "#aziende") setTimeout(function(){ sez.scrollIntoView({ block: "start" }); }, 600);
+      vaiAziende(sez);
       if ("IntersectionObserver" in window){
         var io = new IntersectionObserver(function(en){
           if (en[0].isIntersecting){ sez.classList.add("az-pulsa"); io.disconnect(); }
@@ -824,7 +825,36 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
       g.appendChild(c);
     });
     document.getElementById("aziende").hidden = false;
+    vaiAziende(document.getElementById("aziende"));
   })();
+  // link diretto alla sezione (…/seul/#aziende): la pagina parte dall'alto
+  // e poi scorre piano fino alle aziende, così si vede tutto il percorso
+  function vaiAziende(sez){
+    if (!window.__vaiAziende) return;
+    window.__vaiAziende = 0;
+    function parti(){
+      window.scrollTo(0, 0);
+      var fine = function(){ try { history.replaceState(null, "", location.pathname + location.search + "#aziende"); } catch(e){} };
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){
+        setTimeout(function(){ sez.scrollIntoView({ block: "start" }); fine(); }, 300); return;
+      }
+      setTimeout(function(){
+        var da = window.pageYOffset, a = sez.getBoundingClientRect().top + da - 8;
+        var dur = Math.min(3200, Math.max(1600, (a - da) * 0.6)), t0 = null, stop = false;
+        function ferma(){ stop = true; fine(); }
+        ["wheel","touchstart","keydown"].forEach(function(ev){ window.addEventListener(ev, ferma, { once: true, passive: true }); });
+        function passo(t){
+          if (stop) return;
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / dur), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+          window.scrollTo(0, da + (a - da) * e);
+          if (k < 1) requestAnimationFrame(passo); else fine();
+        }
+        requestAnimationFrame(passo);
+      }, 250);
+    }
+    if (document.readyState === "complete") parti(); else window.addEventListener("load", parti, { once: true });
+  }
   // "scudo" trasparente sopra i pulsanti PayPal: la finestrella della dedica compare prima
   // che PayPal apra la sua schermata (evita lo schermo nero che si apre e si richiude)
   function guardie(){
