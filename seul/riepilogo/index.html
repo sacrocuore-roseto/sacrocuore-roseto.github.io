@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Riepilogo delle donazioni · Da Roseto a Seul</title>
+<link rel="icon" type="image/png" href="../icona.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F7F1E4;color:#22252B;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.barra{background:#FFDC00;padding:14px 16px}
+.barra a{font-weight:700;font-size:14px;color:#222;text-decoration:none;background:rgba(255,255,255,.6);padding:6px 12px;border-radius:5px;display:inline-block}
+main{max-width:760px;margin:24px auto;background:#fff;border-radius:16px;padding:26px 20px;box-shadow:0 6px 22px rgba(60,45,20,.10)}
+h1{font-size:27px;line-height:1.2;margin:0 0 4px;color:#0E2147}
+.agg{color:#6B6F76;font-size:14px;margin:0 0 18px}
+.tot{display:flex;gap:10px;margin:0 0 18px}.tot div{flex:1;background:#FFFDF8;border:1px solid #EEE4CC;border-top:3px solid #E8B800;border-radius:10px;padding:10px;text-align:center}
+.tot span{display:block;font-size:13px;color:#6B6F76}.tot b{font-size:22px;color:#0E2147}
+button{display:block;width:100%;font:700 16px inherit;font-family:inherit;color:#0E2147;background:#FFE033;border:0;border-radius:999px;padding:14px;cursor:pointer;margin:0 0 20px}
+button:disabled{opacity:.5;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;color:#6B6F76;font-size:13px;font-weight:600}
+th,td{padding:9px 6px;border-bottom:1px solid #EEE4CC;vertical-align:top}td:nth-child(2){overflow-wrap:anywhere}
+th:last-child,td:last-child{text-align:right;white-space:nowrap}td:first-child{white-space:nowrap}
+.note{font-size:14px;color:#4A4E55;margin-top:18px}.note p{margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="barra"><a href="../">&larr; Da Roseto a Seul</a></div>
+<main>
+<h1>Riepilogo delle donazioni</h1>
+<p class="agg" id="agg">Caricamento...</p>
+<div class="tot"><div><span>Totale donato</span><b id="tot">-</b></div><div><span>Donazioni</span><b id="num">-</b></div></div>
+<button id="pdf" type="button" disabled>Scarica il PDF aggiornato</button>
+<table><thead><tr><th>Data</th><th>Nome</th><th>Metodo</th><th>Importo</th></tr></thead><tbody id="righe"></tbody></table>
+<div class="note" id="note"></div>
+</main>
+<script src="jspdf.min.js" defer></script>
+<script>
+(function(){
+  // Legge gli stessi dati della mappa (solo lettura): i nomi anonimi arrivano già come "Anonimo"
+  var DATA_URL = "https://script.google.com/macros/s/AKfycbxUdPCT6p2LXPlT5FEnsg5n5gLVerSsznAUR0O4F2YZtj7KKQA-vs-mFHegcMqkKSkUMA/exec";
+  var NOTE = [
+    "Gli importi sono quelli donati. Sulle donazioni con PayPal o carta viene trattenuta una commissione del 3,40% + € 0,35 ciascuna, quindi alla parrocchia arriva la cifra al netto di queste commissioni.",
+    "Questo riepilogo si aggiorna da solo sul sito. Il rendiconto con entrate e spese sarà preparato dalla parrocchia."
+  ];
+  var $ = function(i){ return document.getElementById(i); }, dati = null;
+  function eur(n){ var p = Number(n).toFixed(2).split("."); return "€ " + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + p[1]; }
+  function giorno(s){ var d = new Date(s); return s && !isNaN(d) ? d.toLocaleDateString("it-IT", { day:"2-digit", month:"2-digit", year:"numeric", timeZone:"Europe/Rome" }) : ""; }
+  function pulito(s){ return String(s).replace(/[^\x20-\x7E -ÿ]/g, "").replace(/\s+/g, " ").trim() || "Anonimo"; }
+  NOTE.forEach(function(t){ var p = document.createElement("p"); p.textContent = t; $("note").appendChild(p); });
+  fetch(DATA_URL).then(function(r){ return r.json(); }).then(function(d){
+    var l = d.elenco.slice().sort(function(a, b){ return a.data.localeCompare(b.data); });
+    dati = { l: l, tot: l.reduce(function(s, x){ return s + Math.round(x.importo * 100); }, 0) / 100,
+      quando: new Date().toLocaleString("it-IT", { day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Rome" }) };
+    $("agg").textContent = "Aggiornato al " + dati.quando; $("tot").textContent = eur(dati.tot); $("num").textContent = l.length;
+    l.forEach(function(x){ var tr = document.createElement("tr"); [giorno(x.data), x.nome, x.metodo, eur(x.importo)].forEach(function(v){ var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); }); $("righe").appendChild(tr); });
+    $("pdf").disabled = false;
+  }).catch(function(){ $("agg").textContent = "Dati non disponibili in questo momento, riprova tra poco."; });
+  $("pdf").addEventListener("click", function(){
+    if (!dati || !window.jspdf) return;
+    var doc = new window.jspdf.jsPDF({ unit:"mm", format:"a4" }), y = 22, X = [18, 46, 125, 192];
+    function testa(){ doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(90); doc.text("Data", X[0], y); doc.text("Nome", X[1], y); doc.text("Metodo", X[2], y); doc.text("Importo", X[3], y, { align:"right" }); doc.setDrawColor(232,184,0); doc.line(18, y + 2, 192, y + 2); y += 8; doc.setFont("helvetica","normal"); doc.setTextColor(30); }
+    doc.setFont("helvetica","bold"); doc.setFontSize(18); doc.setTextColor(14,33,71); doc.text("Da Roseto a Seul", 18, y); y += 8;
+    doc.setFontSize(13); doc.text("Riepilogo delle donazioni", 18, y); y += 6;
+    doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(90);
+    doc.text("Parrocchia del Sacro Cuore, Piazza G. Piamarta, 64026 Roseto degli Abruzzi (TE)", 18, y); y += 5;
+    doc.text("Codice fiscale 82004560676", 18, y); y += 5; doc.text("Aggiornato al " + dati.quando, 18, y); y += 11;
+    testa();
+    dati.l.forEach(function(x){ if (y > 272){ doc.addPage(); y = 20; testa(); } doc.text(giorno(x.data), X[0], y); doc.text(pulito(x.nome), X[1], y); doc.text(pulito(x.metodo || "-"), X[2], y); doc.text(eur(x.importo), X[3], y, { align:"right" }); y += 7; });
+    var n = []; NOTE.forEach(function(t){ n = n.concat(doc.splitTextToSize(t, 174), [""]); });
+    if (y + 14 + n.length * 4.6 > 285){ doc.addPage(); y = 20; }
+    doc.line(18, y - 3, 192, y - 3); y += 3; doc.setFont("helvetica","bold"); doc.setFontSize(11);
+    doc.text("Totale donato (" + dati.l.length + " donazioni)", X[0], y); doc.text(eur(dati.tot), X[3], y, { align:"right" }); y += 11;
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(80); n.forEach(function(r){ if (r) doc.text(r, 18, y); y += 4.6; });
+    var N = doc.getNumberOfPages(); for (var i = 1; i <= N; i++){ doc.setPage(i); doc.setFontSize(8.5); doc.setTextColor(130); doc.text("Pagina " + i + " di " + N, 192, 290, { align:"right" }); }
+    doc.save("Riepilogo donazioni Da Roseto a Seul.pdf");
+  });
+})();
+</script>
+</body>
+</html>
