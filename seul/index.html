@@ -214,6 +214,8 @@ h1,h2,.sn{font-family:"Fraunces",Georgia,serif!important}
 .feed .km{color:var(--notte)!important;padding-right:30px}
 .feed .when{padding-right:30px}
 .feed .sub{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:14px!important;color:#4A4E55!important}
+.feed .risp{grid-column:2/4;margin-top:8px;padding:7px 11px;background:#F3EBD6;border-left:3px solid var(--oro);border-radius:0 6px 6px 0;font-size:13.5px;line-height:1.45;color:var(--notte);overflow-wrap:anywhere}
+.feed .risp b{display:block;font-size:11px;font-weight:700;letter-spacing:.02em;color:#6B5A1E}
 .more{color:var(--notte)!important;border-radius:999px!important}
 /* passaporto */
 .route{display:grid!important;grid-template-columns:repeat(2,1fr);gap:18px 12px}
@@ -706,6 +708,11 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     li.querySelector(".km").textContent = "+" + r[1] + " km";
     li.querySelector(".sub").textContent = r[3] ? "“" + r[3] + "”" : r[2];
     li.querySelector(".when").textContent = r[4];
+    if (r[6]){ // risposta breve alla donazione (file seul/risposte.json)
+      var ri = document.createElement("div"), fi = document.createElement("b");
+      ri.className = "risp"; fi.textContent = "↳ Da Roseto a Seul risponde";
+      ri.appendChild(fi); ri.appendChild(document.createTextNode(r[6])); li.appendChild(ri);
+    }
     feed.appendChild(li);
   });
   moreBtn.textContent = all ? "Mostra solo le ultime" : "Vedi tutte le donazioni (" + FEED.length + ")";
@@ -985,6 +992,17 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
     if (g <= 0) return "oggi"; if (g === 1) return "ieri"; if (g < 30) return g + " giorni fa";
     return d.toLocaleDateString("it-IT", {day:"numeric", month:"short"});
   }
+  // Risposte alle donazioni: stanno in seul/risposte.json, foglio e script non c'entrano.
+  // Una risposta compare solo se data (al minuto, ora UTC), importo e dedica coincidono; se il file manca o è sbagliato non succede nulla.
+  function caricaRisposte(){
+    fetch("risposte.json", { cache: "no-cache" }).then(function(r){ return r.ok ? r.json() : []; }).then(function(l){
+      if (!Array.isArray(l)) return;
+      var m = {}, n = 0, k = function(x){ return [String(x.data).slice(0, 16), Number(x.importo), x.dedica || ""].join("|"); };
+      l.forEach(function(x){ if (x && typeof x.risposta === "string") m[k(x)] = x.risposta.trim().slice(0, 140); });
+      FEED.forEach(function(f){ var t = f[7] && m[k(f[7])]; if (t){ f[6] = t; n++; } });
+      if (n) renderFeed();
+    }).catch(function(){});
+  }
   function startLive(){
     var bar = document.querySelector(".preview-bar"); if (bar) bar.style.display = "none";
     FEED.length = 0; COUNT = 0; renderFeed(); update(0);
@@ -992,8 +1010,8 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
       var asc = d.elenco.slice().sort(function(a,b){ return a.data.localeCompare(b.data); }), run = 0, pos = {};
       asc.forEach(function(x, i){ run += x.importo; x._t = tratto(run); });
       FEED.length = 0;
-      d.elenco.forEach(function(x){ FEED.push([x.nome, Math.floor(x.importo), x._t || "", x.dedica, quando(x.data), x.metodo === "Bonifico" ? "" : ""]); });
-      COUNT = d.donazioni; renderFeed(); autoZoom(d.totale, function(){ corri(d.totale); });
+      d.elenco.forEach(function(x){ FEED.push([x.nome, Math.floor(x.importo), x._t || "", x.dedica, quando(x.data), x.metodo === "Bonifico" ? "" : "", "", x]); });
+      COUNT = d.donazioni; renderFeed(); caricaRisposte(); autoZoom(d.totale, function(){ corri(d.totale); });
     }).catch(function(){
       var nt = document.getElementById("nextText"); nt.textContent = "Dati non disponibili in questo momento, riprova tra poco.";
     });
