@@ -286,6 +286,7 @@ body.ask-open #ppButtons{visibility:hidden}
 background:linear-gradient(180deg,rgba(14,33,71,.10) 0%,rgba(14,33,71,.30) 45%,rgba(14,33,71,.85) 78%,#0E2147 100%),url(lisbona-2023.jpg) center 30%/cover no-repeat}
 .cover .eyebrow{text-shadow:0 1px 6px rgba(0,0,0,.6)}.cover h1{text-shadow:0 3px 18px rgba(0,0,0,.55);margin-bottom:0!important}
 @media (min-width:700px){.cover{height:380px}}
+.az-link{display:block;background:var(--notte);color:#DCE6F8;text-align:center;font-size:13.5px;line-height:1.4;padding:10px 14px;text-decoration:none}.az-link b{color:var(--oro2);font-weight:600;white-space:nowrap}.az-link:hover b{text-decoration:underline}.az-link:focus-visible{outline:3px solid var(--oro2);outline-offset:-4px}
 </style>
 </head>
 <body>
@@ -293,6 +294,7 @@ background:linear-gradient(180deg,rgba(14,33,71,.10) 0%,rgba(14,33,71,.30) 45%,r
   <a class="home" href="../">&larr; Home</a>
   <a href="../" aria-label="Parrocchia Sacro Cuore, Roseto degli Abruzzi"><img src="https://www.sacrocuoreroseto.it/wp-content/uploads/sacrocuoreroseto-logo.png" alt="Parrocchia Sacro Cuore, Roseto degli Abruzzi"></a>
 </header>
+<a class="az-link" id="azLink" href="#aziende">Hai un'azienda? <b>C'è uno spazio per te ↓</b></a>
 <div class="wrap">
 
   <div class="preview-bar" role="note" hidden>
@@ -1097,5 +1099,6 @@ var GEO = {"land":"M640.4,126.8L634.7,134.3L628.5,135.4L628.2,146.5L624,151.5L60
 </script>
 <script>(function(){var c=document.getElementById("cta"),f=document.getElementById("donaForm");if(!c||!f)return;c.classList.add("off");var t=0;function chk(){t=0;c.classList.toggle("off",f.getBoundingClientRect().bottom>0);}addEventListener("scroll",function(){if(!t)t=requestAnimationFrame(chk);},{passive:true});addEventListener("resize",chk);chk();c.addEventListener("click",function(e){var h=document.getElementById("donaTitle");if(!h)return;e.preventDefault();var rid=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:h.getBoundingClientRect().top+scrollY-16,behavior:rid?"auto":"smooth"});});})();</script>
 <script>(function(){var v=document.getElementById("vid"),p=document.getElementById("vplay");if(!v||!p)return;p.addEventListener("click",function(){v.play();});v.addEventListener("play",function(){p.hidden=true;v.controls=true;});v.addEventListener("ended",function(){p.hidden=false;});})();</script>
+<script>(function(){var l=document.getElementById("azLink"),s=document.getElementById("aziende");if(!l||!s)return;l.addEventListener("click",function(e){e.preventDefault();var rid=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:s.getBoundingClientRect().top+window.pageYOffset-8,behavior:rid?"auto":"smooth"});});})();</script>
 </body>
 </html>
