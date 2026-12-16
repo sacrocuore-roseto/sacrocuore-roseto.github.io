@@ -41,9 +41,10 @@ th:last-child,td:last-child{text-align:right;white-space:nowrap}td:first-child{w
   var DATA_URL = "https://script.google.com/macros/s/AKfycbxUdPCT6p2LXPlT5FEnsg5n5gLVerSsznAUR0O4F2YZtj7KKQA-vs-mFHegcMqkKSkUMA/exec";
   var NOTE = [
     "Gli importi sono quelli donati. Sulle donazioni con PayPal o carta viene trattenuta una commissione del 3,40% + € 0,35 ciascuna, quindi alla parrocchia arriva la cifra al netto di queste commissioni.",
-    "Questo riepilogo si aggiorna da solo sul sito. Il rendiconto con entrate e spese sarà preparato dalla parrocchia."
+    "Questo riepilogo si aggiorna da solo sul sito. Il rendiconto con entrate e spese sarà preparato come di consuetudine dalla parrocchia."
   ];
   var $ = function(i){ return document.getElementById(i); }, dati = null;
+  var logo = new Image(); logo.src = "logo-parrocchia.png";
   function eur(n){ var p = Number(n).toFixed(2).split("."); return "€ " + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + p[1]; }
   function giorno(s){ var d = new Date(s); return s && !isNaN(d) ? d.toLocaleDateString("it-IT", { day:"2-digit", month:"2-digit", year:"numeric", timeZone:"Europe/Rome" }) : ""; }
   function pulito(s){ return String(s).replace(/[^\x20-\x7E -ÿ]/g, "").replace(/\s+/g, " ").trim() || "Anonimo"; }
@@ -58,21 +59,30 @@ th:last-child,td:last-child{text-align:right;white-space:nowrap}td:first-child{w
   }).catch(function(){ $("agg").textContent = "Dati non disponibili in questo momento, riprova tra poco."; });
   $("pdf").addEventListener("click", function(){
     if (!dati || !window.jspdf) return;
-    var doc = new window.jspdf.jsPDF({ unit:"mm", format:"a4" }), y = 22, X = [18, 46, 125, 192];
-    function testa(){ doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(90); doc.text("Data", X[0], y); doc.text("Nome", X[1], y); doc.text("Metodo", X[2], y); doc.text("Importo", X[3], y, { align:"right" }); doc.setDrawColor(232,184,0); doc.line(18, y + 2, 192, y + 2); y += 8; doc.setFont("helvetica","normal"); doc.setTextColor(30); }
-    doc.setFont("helvetica","bold"); doc.setFontSize(18); doc.setTextColor(14,33,71); doc.text("Da Roseto a Seul", 18, y); y += 8;
-    doc.setFontSize(13); doc.text("Riepilogo delle donazioni", 18, y); y += 6;
-    doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(90);
-    doc.text("Parrocchia del Sacro Cuore, Piazza G. Piamarta, 64026 Roseto degli Abruzzi (TE)", 18, y); y += 5;
-    doc.text("Codice fiscale 82004560676", 18, y); y += 5; doc.text("Aggiornato al " + dati.quando, 18, y); y += 11;
+    var doc = new window.jspdf.jsPDF({ unit:"mm", format:"a4" }), y = 0, X = [18, 46, 125, 192];
+    // carta intestata, uguale su ogni pagina
+    function intestazione(){
+      if (logo.complete && logo.naturalWidth) doc.addImage(logo, "PNG", 18, 10, 36, 36 * logo.naturalHeight / logo.naturalWidth);
+      doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(14,33,71); doc.text("Parrocchia del Sacro Cuore", 192, 15, { align:"right" });
+      doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(80);
+      ["Piazza G. Piamarta, 64026 Roseto degli Abruzzi (TE)", "Codice fiscale 82004560676", "Parrocchia: parrocchiasacrocuoreroseto@gmail.com", "Parroco: luigi.bazzani1959@gmail.com"].forEach(function(t, i){ doc.text(t, 192, 20.5 + i * 4.7, { align:"right" }); });
+      doc.setDrawColor(232,78,15); doc.setLineWidth(0.6); doc.line(18, 39, 192, 39); doc.setLineWidth(0.2);
+      y = 50;
+    }
+    function testa(){ doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(90); doc.text("Data", X[0], y); doc.text("Nome", X[1], y); doc.text("Metodo", X[2], y); doc.text("Importo", X[3], y, { align:"right" }); doc.setDrawColor(190); doc.line(18, y + 2.2, 192, y + 2.2); y += 8; doc.setFont("helvetica","normal"); doc.setTextColor(30); }
+    function nuova(){ doc.addPage(); intestazione(); }
+    intestazione();
+    doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.setTextColor(14,33,71); doc.text("Riepilogo delle donazioni", 18, y); y += 6.5;
+    doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(60); doc.text("Progetto \"Da Roseto a Seul\", GMG Seul 2027", 18, y); y += 5.5;
+    doc.setFontSize(9.5); doc.setTextColor(100); doc.text("Aggiornato al " + dati.quando, 18, y); y += 12;
     testa();
-    dati.l.forEach(function(x){ if (y > 272){ doc.addPage(); y = 20; testa(); } doc.text(giorno(x.data), X[0], y); doc.text(pulito(x.nome), X[1], y); doc.text(pulito(x.metodo || "-"), X[2], y); doc.text(eur(x.importo), X[3], y, { align:"right" }); y += 7; });
-    var n = []; NOTE.forEach(function(t){ n = n.concat(doc.splitTextToSize(t, 174), [""]); });
-    if (y + 14 + n.length * 4.6 > 285){ doc.addPage(); y = 20; }
-    doc.line(18, y - 3, 192, y - 3); y += 3; doc.setFont("helvetica","bold"); doc.setFontSize(11);
+    dati.l.forEach(function(x){ if (y > 270){ nuova(); testa(); } doc.text(giorno(x.data), X[0], y); doc.text(pulito(x.nome), X[1], y); doc.text(pulito(x.metodo || "-"), X[2], y); doc.text(eur(x.importo), X[3], y, { align:"right" }); y += 7; });
+    doc.setFontSize(9.5); var n = []; NOTE.forEach(function(t){ n = n.concat(doc.splitTextToSize(t.replace(/€ /g, "€\u00a0"), 174), [""]); });
+    if (y + 14 + n.length * 4.6 > 278) nuova();
+    doc.setDrawColor(190); doc.line(18, y - 3, 192, y - 3); y += 3; doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(14,33,71);
     doc.text("Totale donato (" + dati.l.length + " donazioni)", X[0], y); doc.text(eur(dati.tot), X[3], y, { align:"right" }); y += 11;
     doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(80); n.forEach(function(r){ if (r) doc.text(r, 18, y); y += 4.6; });
-    var N = doc.getNumberOfPages(); for (var i = 1; i <= N; i++){ doc.setPage(i); doc.setFontSize(8.5); doc.setTextColor(130); doc.text("Pagina " + i + " di " + N, 192, 290, { align:"right" }); }
+    var N = doc.getNumberOfPages(); for (var i = 1; i <= N; i++){ doc.setPage(i); doc.setDrawColor(220); doc.line(18, 284, 192, 284); doc.setFontSize(8.5); doc.setTextColor(120); doc.text("Parrocchia del Sacro Cuore, Roseto degli Abruzzi", 18, 289); doc.text("Pagina " + i + " di " + N, 192, 289, { align:"right" }); }
     doc.save("Riepilogo donazioni Da Roseto a Seul.pdf");
   });
 })();
