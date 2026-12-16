@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Riepilogo delle donazioni · Da Roseto a Seul</title>
+<title>Riepilogo delle donazioni per la rendicontazione annuale · Da Roseto a Seul</title>
 <link rel="icon" type="image/png" href="../icona.png">
 <style>
 *{box-sizing:border-box}
@@ -27,7 +27,7 @@ th:last-child,td:last-child{text-align:right;white-space:nowrap}td:first-child{w
 <body>
 <div class="barra"><a href="../">&larr; Da Roseto a Seul</a></div>
 <main>
-<h1>Riepilogo delle donazioni</h1>
+<h1>Riepilogo delle donazioni per la rendicontazione annuale</h1>
 <p class="agg" id="agg">Caricamento...</p>
 <div class="tot"><div><span>Totale donato</span><b id="tot">-</b></div><div><span>Donazioni</span><b id="num">-</b></div></div>
 <button id="pdf" type="button" disabled>Scarica il PDF aggiornato</button>
@@ -72,7 +72,7 @@ th:last-child,td:last-child{text-align:right;white-space:nowrap}td:first-child{w
     function testa(){ doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(90); doc.text("Data", X[0], y); doc.text("Nome", X[1], y); doc.text("Metodo", X[2], y); doc.text("Importo", X[3], y, { align:"right" }); doc.setDrawColor(190); doc.line(18, y + 2.2, 192, y + 2.2); y += 8; doc.setFont("helvetica","normal"); doc.setTextColor(30); }
     function nuova(){ doc.addPage(); intestazione(); }
     intestazione();
-    doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.setTextColor(14,33,71); doc.text("Riepilogo delle donazioni", 18, y); y += 6.5;
+    doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.setTextColor(14,33,71); doc.text("Riepilogo delle donazioni per la rendicontazione annuale", 18, y); y += 6.5;
     doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(60); doc.text("Progetto \"Da Roseto a Seul\", GMG Seul 2027", 18, y); y += 5.5;
     doc.setFontSize(9.5); doc.setTextColor(100); doc.text("Aggiornato al " + dati.quando, 18, y); y += 12;
     testa();
