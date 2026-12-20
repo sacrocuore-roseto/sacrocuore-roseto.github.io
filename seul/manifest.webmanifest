@@ -1,0 +1,16 @@
+{
+  "name": "Da Roseto a Seul",
+  "short_name": "Roseto a Seul",
+  "description": "Verso la GMG di Seul 2027: ogni euro donato è un chilometro di cammino.",
+  "lang": "it",
+  "start_url": "/seul/",
+  "scope": "/seul/",
+  "display": "standalone",
+  "background_color": "#0E2147",
+  "theme_color": "#0E2147",
+  "icons": [
+    { "src": "icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
